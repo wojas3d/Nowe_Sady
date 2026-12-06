@@ -179,6 +179,10 @@ body.studio{background:radial-gradient(ellipse at 50% 45%,#f1f1f2 0%,#d3d5d8 60%
 body.studio #top{background:none}
 body.studio .brand b,body.studio #crumbs button,body.studio #crumbs span.cur{color:#2a332d}
 body.studio .brand small{color:#5d675f}
+/* przekroj 360 ma ciemnozielone tlo (#tview) - naglowek jasny, jak na ciemnych widokach */
+body.studio.turn .brand b,body.studio.turn #crumbs button{color:#dfe6e0}
+body.studio.turn #crumbs span.cur{color:#fff}
+body.studio.turn .brand small{color:#c9d2cb}
 body.studio #labels div{background:rgba(255,255,255,.88);color:#1d2620;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 body.studio #labels div b{color:#6b5a3a}
 
