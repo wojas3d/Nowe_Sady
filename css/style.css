@@ -169,6 +169,11 @@ body.unit #panel{transform:none}
 
 @media (max-width:900px){
   #left{width:auto;right:14px;bottom:auto;max-height:42vh;top:60px}
+  body.bld #left,body.floor #left{display:none}   /* budynek juz wybrany: wrocic mozna przez "Osiedle" w gornym pasku */
+  #top{gap:10px;padding:0 10px}.brand{gap:8px}.brand small{display:none}.brand b{font-size:13px;white-space:nowrap}.brand .mark{font-size:22px}
+  #crumbs{font-size:13px;min-width:0;overflow:hidden;white-space:nowrap;gap:2px}#crumbs button,#crumbs span.cur{padding:4px 5px}
+  .call{white-space:nowrap;font-size:12px;padding:7px 10px}
+  body:not(.estate) .brand b{display:none}   /* w budynku/mieszkaniu miejsce dla sciezki */
   #listWrap,#filters{display:none}
   #panel{top:auto;left:8px;right:8px;width:auto;height:58vh;bottom:8px;transform:translateY(110%)}
   #hero h1{font-size:24px}
