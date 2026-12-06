@@ -621,7 +621,7 @@ function renderPanel(u) {
     <div class="hd"><button class="close" title="Zamknij" id="pClose">×</button>
       <small>Budynek A · ${u.floor ? 'Piętro ' + u.floor : 'Parter'}</small>
       <h2>Mieszkanie ${u.id}</h2>
-      <span class="badge" style="background:${col}">${STATUS_PL[u.status]}</span></div>
+      <span class="badge" style="background:${col}">${STATUS_PL[u.status]}</span><span class="more">szczegóły</span></div>
     <div class="price"><b>${u.price ? money(u.price) : 'Zapytaj o cenę'}</b>${u.ppm2 ? `<span>${u.ppm2.toLocaleString('pl-PL')} zł/m² · brutto, VAT 8%</span>` : ''}</div>
     ${TOURS[u.id] ? `<button id="pTour" class="tourCta"><img src="assets/tour/${u.id}/salon1_t.webp" alt=""><span><b>Wejdź do środka</b>Spacer po mieszkaniu 360°</span></button>` : ''}
     <div class="specs">
@@ -644,7 +644,9 @@ function renderPanel(u) {
   $('#turnBtn').style.display = TURN[u.id] ? '' : 'none';
   $('#tourBtn').style.display = TOURS[u.id] ? '' : 'none';
   if ($('#pTour')) $('#pTour').onclick = () => startTour(u);
-  $('#pClose').onclick = () => goBuilding(u.floor);
+  $('#pClose').onclick = e => { e.stopPropagation(); goBuilding(u.floor); };
+  $('#panel').classList.remove('open');
+  $('#panel .hd').onclick = () => $('#panel').classList.toggle('open');
   $('#pFloor').onclick = () => goBuilding(u.floor);
   $('#pPrev').onclick = () => openUnit(prev.id, true);
   $('#pNext').onclick = () => openUnit(next.id, true);
