@@ -702,6 +702,7 @@ canvas.addEventListener('pointerup', e => {
   else if (S.mode === 'estate' && S.hoverB && S.hoverB.active) goBuilding(null);
 });
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+$('#backEstate').onclick = () => goEstate();
 addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#lightbox').classList.contains('on')) $('#lightbox').classList.remove('on'); else if (S.mode === 'unit') goBuilding(S.floor); else if (S.mode === 'bld') (S.floor == null ? goEstate() : goBuilding(null)); } });
 
 /* =====================================================================
