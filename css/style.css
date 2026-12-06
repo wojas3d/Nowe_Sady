@@ -16,10 +16,11 @@ button{font:inherit;cursor:pointer}
 .brand b{display:block;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
 .brand small{color:#c9d2cb;font-size:12px}
 #crumbs{flex:1;display:flex;gap:6px;font-size:13px;color:#dfe6e0}
-#crumbs button{background:none;border:0;color:#dfe6e0;padding:4px 8px;border-radius:6px}
+#crumbs button{background:none;border:0;font-size:inherit;color:#dfe6e0;padding:4px 8px;border-radius:6px}
 #crumbs button:hover{background:rgba(255,255,255,.12)}
 #crumbs span.sep{opacity:.5;padding:4px 0}
 #crumbs span.cur{padding:4px 8px;color:#fff;font-weight:600}
+@media(min-width:900px){.brand b{font-size:18px}.brand small{font-size:14px}#crumbs{font-size:16px}}
 .call{color:#fff;text-decoration:none;background:var(--accent);padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px}
 
 /* ---------- lewy panel ---------- */
