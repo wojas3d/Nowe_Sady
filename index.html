@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Osiedle Nowe Sady — wybierz mieszkanie | DK DOM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css?v=12">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<header id="top">
+  <div class="brand"><span class="mark">▞</span><div><b>Osiedle NOWE SADY</b><small>Krapkowice-Otmęt · DK DOM</small></div></div>
+  <nav id="crumbs"></nav>
+  <a class="call" href="tel:+48503054554">☎ 503 054 554</a>
+</header>
+
+<aside id="left">
+  <section id="buildings">
+    <h3>Budynki</h3>
+    <div id="bldList"></div>
+  </section>
+  <section id="filters">
+    <h3>Filtruj mieszkania</h3>
+    <div class="row"><span>Pokoje</span><div id="fRooms" class="chips"></div></div>
+    <div class="row"><span>Status</span><div id="fStatus" class="chips"></div></div>
+    <label class="row"><span>Metraż do</span><input id="fArea" type="range" min="30" max="82" value="82"><em id="fAreaV"></em></label>
+    <label class="row"><span>Cena do</span><input id="fPrice" type="range" min="350000" max="700000" step="10000" value="700000"><em id="fPriceV"></em></label>
+    <div id="count"></div>
+  </section>
+  <section id="listWrap">
+    <h3>Lista mieszkań</h3>
+    <div id="list"></div>
+  </section>
+</aside>
+
+<div id="floors"></div>
+<div id="legend">
+  <span><i style="background:var(--ok)"></i>dostępne</span>
+  <span><i style="background:var(--res)"></i>zarezerwowane</span>
+  <span><i style="background:var(--sold)"></i>sprzedane</span>
+</div>
+
+<!-- ekran startowy: zdjęcie osiedla z obrysami budynków (współrzędne w pikselach zdjęcia 1827×861) -->
+<section id="photo">
+  <svg id="phSvg" viewBox="0 0 1827 861" preserveAspectRatio="xMidYMid slice">
+    <image href="assets/img/osiedle_dron.webp" width="1827" height="861"/>
+    <polygon class="blk soon" data-id="D" points="51,400 480,319 550,340 551,452 121,569 55,527"/>
+    <polygon class="blk soon" data-id="C" points="355,512 801,390 904,422 912,431 912,545 902,556 457,731 370,663"/>
+    <polygon class="blk sale" data-id="A" points="1385,441 1600,346 1733,372 1736,378 1729,478 1524,629 1455,615 1457,590 1462,551 1449,535 1378,511"/>
+    <polygon class="blk soon" data-id="B" points="874,681 1290,489 1449,535 1462,551 1455,682 1210,861 875,861"/>
+  </svg>
+  <div id="phLabels"></div>
+</section>
+
+<div id="hero">
+  <small>Krapkowice-Otmęt · przy lesie</small>
+  <h1>Znajdź swoje mieszkanie<br>w Nowych Sadach</h1>
+  <p>Nowoczesne mieszkania 2-, 3- i 4-pokojowe. Kliknij <b>Budynek A</b> — obejrzysz go w 3D z każdej strony i wybierzesz mieszkanie.</p>
+  <div class="heroBtns">
+    <button id="goA" class="primary">Budynek A — wybierz mieszkanie</button>
+  </div>
+</div>
+
+<div id="tip"></div>
+<div id="labels"></div>
+
+<div id="viewBar">
+  <button data-v="persp">Model 3D</button>
+  <button data-v="top">Z góry</button>
+  <button data-v="turn" id="turnBtn" style="display:none">Widok 360°</button>
+  <button data-v="tour" id="tourBtn" style="display:none">🚶 Spacer po wnętrzu</button>
+  <button data-v="furn" class="toggle on">Meble</button>
+  <button data-v="lbl" class="toggle on">Opisy</button>
+</div>
+
+<aside id="panel"></aside>
+<div id="tview">
+  <div id="tvStage"><img id="tvImg" alt="Wizualizacja 360°" draggable="false"><div id="tvLoad"></div></div>
+</div>
+<div id="tvLabels"></div>
+<div id="lightbox"><img alt=""><button id="lbClose">×</button></div>
+<div id="loader" class="done"><div><b>Ładowanie modelu budynku…</b><span id="loadPct">0%</span></div></div>
+
+<script type="module" src="js/app.js?v=56"></script>
+</body>
+</html>
