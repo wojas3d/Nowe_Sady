@@ -730,13 +730,45 @@ function buildPhotoLabels(units) {
   placePhotoLabels();
 }
 function phHover(id, on) { document.querySelectorAll(`#photo [data-id="${id}"]`).forEach(e => e.classList.toggle('hov', on)); }
-function placePhotoLabels() {
-  // kadr „cover”, ale przesunięty tak, żeby budynek A (prawa część zdjęcia) zawsze był cały w kadrze
+let phPan = null;                 // przesuniecie zdjecia ustawione przez uzytkownika (w pikselach zdjecia); null = domyslnie budynek A w kadrze
+function phGeom() {
+  // kadr „cover”; domyslnie przesuniety tak, zeby budynek A (prawa czesc zdjecia) byl caly w kadrze, dalej mozna przeciagac
   const W = innerWidth, H = innerHeight, s = Math.max(W / PH.W, H / PH.H), vw = W / s, vh = H / s;
-  const left = Math.min(Math.max((PH.W - vw) / 2, 1800 - vw, 0), PH.W - vw), top = (PH.H - vh) / 2;
-  $('#phSvg').setAttribute('viewBox', `${left} ${top} ${vw} ${vh}`);
-  PH_LBL.forEach(l => { if (!l.el) return; l.el.style.left = (l.x - left) * s + 'px'; l.el.style.top = (l.y - top) * s + 'px'; });
+  const maxL = Math.max(PH.W - vw, 0), def = Math.min(Math.max((PH.W - vw) / 2, 1800 - vw, 0), maxL);
+  const left = Math.min(Math.max(phPan == null ? def : phPan, 0), maxL);
+  return { s, vw, vh, left, top: (PH.H - vh) / 2, maxL };
 }
+function placePhotoLabels() {
+  const g = phGeom();
+  $('#phSvg').setAttribute('viewBox', `${g.left} ${g.top} ${g.vw} ${g.vh}`);
+  PH_LBL.forEach(l => { if (!l.el) return; l.el.style.left = (l.x - g.left) * g.s + 'px'; l.el.style.top = (l.y - g.top) * g.s + 'px'; });
+  const can = g.maxL > 4;
+  $('#photo').classList.toggle('pan', can);
+  const h = $('#phHint'); if (h) h.style.display = can && !phMoved ? '' : 'none';
+}
+// przeciaganie zdjecia (mysz i dotyk): pozwala zobaczyc pozostale budynki, gdy kadr jest waski
+let phMoved = false, phDrag = null, phSuppress = false;
+function phDown(e) {
+  if (S.mode !== 'estate' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  phDrag = { id: e.pointerId, x: e.clientX, left: phGeom().left, on: false };
+}
+function phMove(e) {
+  if (!phDrag || e.pointerId !== phDrag.id) return;
+  const dx = e.clientX - phDrag.x;
+  if (!phDrag.on) { if (Math.abs(dx) < 6) return; phDrag.on = true; $('#photo').classList.add('drag'); try { $('#photo').setPointerCapture(e.pointerId); } catch (_) {} }
+  phPan = phDrag.left - dx / phGeom().s; phMoved = true; placePhotoLabels();
+}
+function phUp(e) {
+  if (!phDrag || e.pointerId !== phDrag.id) return;
+  if (phDrag.on) { phSuppress = true; setTimeout(() => phSuppress = false, 0); }
+  $('#photo').classList.remove('drag'); phDrag = null;
+}
+['#photo', '#phLabels'].forEach(sel => {
+  const el = $(sel);
+  el.addEventListener('pointerdown', phDown); el.addEventListener('pointermove', phMove);
+  el.addEventListener('pointerup', phUp); el.addEventListener('pointercancel', phUp);
+  el.addEventListener('click', e => { if (phSuppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+});
 addEventListener('resize', placePhotoLabels);
 document.querySelectorAll('#phSvg .blk').forEach(p => {
   p.addEventListener('mouseenter', () => phHover(p.dataset.id, true));
