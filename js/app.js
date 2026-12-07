@@ -550,7 +550,7 @@ function tvShow(i) {
 }
 
 /* opisy pomieszczeń na klatkach 360: rzut punktów 3D przez tę samą kamerę, którą renderowano klatki w Blenderze */
-const TCAM = { t: [-2.3, -39.825, .5], R: 15.5, el: 56 * Math.PI / 180, fx: 38 / 36, asp: 2000 / 1200 };
+const TCAM = { t: [-2.3, -39.825, .5], R: 15.5, el: 56 * Math.PI / 180, fx: 38 / 36, asp: 2000 / 1500 };
 function tvProject(az, x, ly, z) {
   const [tx, ty, tz] = TCAM.t, ce = Math.cos(TCAM.el), se = Math.sin(TCAM.el), R = TCAM.R;
   const loc = [tx + R * ce * Math.sin(az), ty - R * ce * Math.cos(az), tz + R * se];
@@ -588,7 +588,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=3'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=4'; TV.frames.push(im);
   }
   TV.i = 9;
 }
