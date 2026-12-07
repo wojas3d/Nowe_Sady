@@ -318,7 +318,8 @@ body.bld #top,body.floor #top{background:linear-gradient(180deg,rgba(18,30,23,.5
 body:not(.estate) #phHint{display:none}
 /* przekroj 360: powiekszanie */
 #tvStage{overflow:hidden}
-#tvImg{transform-origin:50% 50%;will-change:transform}
+/* cien i podloga klatki urywaja sie na krawedzi obrazu - lagodne wygaszenie brzegow, zeby nie bylo widac prostokata */
+#tvImg{transform-origin:50% 50%;will-change:transform;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 78%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 78%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);mask-composite:intersect}
 #tvZoom{position:fixed;right:14px;top:50%;margin-top:-62px;z-index:14;display:none;flex-direction:column;gap:8px}
 body.turn #tvZoom{display:flex}
 body.unit #tvZoom{right:398px}
