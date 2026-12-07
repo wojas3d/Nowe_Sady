@@ -578,7 +578,7 @@ addEventListener('resize', () => tvLabels());
 function showTurn(u) {
   const t = TURN[u.id]; if (!t) return;
   document.body.classList.add('turn');
-  $('#tview').classList.add('on'); const lb = document.querySelector('#viewBar [data-v=lbl]'); if (lb) lb.classList.toggle('on', S.labels);
+  $('#tview').classList.add('on'); tzReset(); const lb = document.querySelector('#viewBar [data-v=lbl]'); if (lb) lb.classList.toggle('on', S.labels);
   if (TV.u === u && TV.loaded) return;
   TV.u = u; $('#tvLoad').style.display = ''; $('#tvLoad').textContent = 'Ładowanie wizualizacji… 0%';
   TV.frames = []; let ok = 0; TV.loaded = false; 
@@ -597,14 +597,72 @@ function hideTurn() {
   document.body.classList.remove('turn'); $('#tview').classList.remove('on'); 
   const tb = $('#turnBtn'); if (tb) tb.classList.remove('on');
 }
+/* powiekszanie przekroju 360: kolko myszy, ściaganie palcami (2 palce = zoom + przesuwanie), przyciski +/-, podwojne klikniecie.
+   Jeden palec / mysz: obrot (poziomo); przy powiekszeniu ruch w pionie przesuwa obraz. */
+const TZ = { z: 1, x: 0, y: 0 };
+const tzDefault = () => innerWidth < 900 ? 1.8 : 1;
+function tzApply() {
+  const im = $('#tvImg'); im.style.transform = `translate(${TZ.x}px,${TZ.y}px) scale(${TZ.z})`;
+  const st = $('#tvStage').getBoundingClientRect(); const lim = Math.max(st.width, st.height) * TZ.z * .55;
+  TZ.x = Math.max(-lim, Math.min(lim, TZ.x)); TZ.y = Math.max(-lim, Math.min(lim, TZ.y));
+  im.style.transform = `translate(${TZ.x}px,${TZ.y}px) scale(${TZ.z})`;
+  tvLabels();
+}
+function tzReset() { TZ.z = tzDefault(); TZ.x = 0; TZ.y = 0; tzApply(); }
+function tzAbout(qx, qy, z2) {            // zmiana powiekszenia wokol punktu ekranu (qx, qy)
+  z2 = Math.max(Math.min(z2, 5), Math.min(1, tzDefault()));
+  const rc = $('#tvImg').getBoundingClientRect(), cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2, k = 1 - z2 / TZ.z;
+  TZ.x += (qx - cx) * k; TZ.y += (qy - cy) * k; TZ.z = z2; tzApply();
+}
 (() => {
-  const st = $('#tvStage'); let down = false, x0 = 0, i0 = 0;
-  st.addEventListener('pointerdown', e => { if (!TV.loaded) return; down = true; x0 = e.clientX; i0 = TV.i; st.setPointerCapture(e.pointerId); st.classList.add('drag'); });
-  st.addEventListener('pointermove', e => { if (down) tvShow(i0 - (e.clientX - x0) / 18); });
-  const up = () => { down = false; st.classList.remove('drag'); };
+  const st = $('#tvStage'), ptrs = new Map();
+  let rot = null, g = null, lastTap = 0, tapX = 0, tapY = 0, moved = false;
+  const mid = () => { const [a, b] = [...ptrs.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+  st.addEventListener('pointerdown', e => {
+    if (!TV.loaded) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { st.setPointerCapture(e.pointerId); } catch (_) {}
+    if (ptrs.size === 1) { rot = { x: e.clientX, y: e.clientY, i: TV.i, py: TZ.y, px: TZ.x }; g = null; moved = false; st.classList.add('drag'); }
+    else if (ptrs.size === 2) { rot = null; const m = mid(), rc = $('#tvImg').getBoundingClientRect(); g = { mx: m.x, my: m.y, d: m.d, z: TZ.z, x: TZ.x, y: TZ.y, cx: rc.left + rc.width / 2, cy: rc.top + rc.height / 2 }; moved = true; }
+  });
+  st.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g && ptrs.size >= 2) {
+      const m = mid(), z2 = Math.max(Math.min(g.z * m.d / g.d, 5), Math.min(1, tzDefault())), k = 1 - z2 / g.z;
+      TZ.z = z2; TZ.x = g.x + (g.mx - g.cx) * k + (m.x - g.mx); TZ.y = g.y + (g.my - g.cy) * k + (m.y - g.my); tzApply();
+    } else if (rot) {
+      const dx = e.clientX - rot.x, dy = e.clientY - rot.y;
+      if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+      if (e.shiftKey || e.buttons & 2) { TZ.x = rot.px + dx; TZ.y = rot.py + dy; tzApply(); }
+      else { tvShow(rot.i - dx / 18); if (TZ.z > 1.05) { TZ.y = rot.py + dy; tzApply(); } }
+    }
+  });
+  const up = e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const was = ptrs.size; ptrs.delete(e.pointerId);
+    if (ptrs.size === 1) { const [p] = [...ptrs.values()]; rot = { x: p.x, y: p.y, i: TV.i, py: TZ.y, px: TZ.x }; g = null; }
+    if (ptrs.size === 0) {
+      st.classList.remove('drag');
+      if (was === 1 && !moved && e.type === 'pointerup') {          // podwojne dotkniecie = zoom / powrot
+        const t = performance.now();
+        if (t - lastTap < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) { lastTap = 0; TZ.z > tzDefault() * 1.3 ? tzReset() : tzAbout(e.clientX, e.clientY, Math.max(TZ.z * 2.4, 2.6)); }
+        else { lastTap = t; tapX = e.clientX; tapY = e.clientY; }
+      }
+      rot = null; g = null;
+    }
+  };
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('contextmenu', e => e.preventDefault());
+  st.addEventListener('wheel', e => { if (!TV.loaded) return; e.preventDefault(); tzAbout(e.clientX, e.clientY, TZ.z * Math.exp(-e.deltaY * .0016)); }, { passive: false });
+  document.querySelectorAll('#tvZoom button').forEach(b => b.onclick = () => {
+    const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (b.dataset.z === 'in') tzAbout(cx, cy, TZ.z * 1.5); else if (b.dataset.z === 'out') tzAbout(cx, cy, TZ.z / 1.5); else tzReset();
+  });
+  addEventListener('resize', () => { if (TZ.z === 1 || TZ.z === 1.8) tzReset(); });
   addEventListener('keydown', e => { if (!$('#tview').classList.contains('on')) return;
-    if (e.key === 'ArrowLeft') { tvShow(TV.i - 1); } else if (e.key === 'ArrowRight') { tvShow(TV.i + 1); } });
+    if (e.key === 'ArrowLeft') { tvShow(TV.i - 1); } else if (e.key === 'ArrowRight') { tvShow(TV.i + 1); }
+    else if (e.key === '+' || e.key === '=') { const r = st.getBoundingClientRect(); tzAbout(r.left + r.width / 2, r.top + r.height / 2, TZ.z * 1.3); }
+    else if (e.key === '-') { const r = st.getBoundingClientRect(); tzAbout(r.left + r.width / 2, r.top + r.height / 2, TZ.z / 1.3); } });
 })();
 
 /* ---------- spacer po wnętrzu ---------- */

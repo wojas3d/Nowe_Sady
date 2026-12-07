@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Osiedle Nowe Sady — wybierz mieszkanie | DK DOM</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/style.css?v=24">
 <script type="importmap">
 { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -86,10 +86,11 @@
 <div id="tview">
   <div id="tvStage"><img id="tvImg" alt="Wizualizacja 360°" draggable="false"><div id="tvLoad"></div></div>
 </div>
+<div id="tvZoom"><button data-z="in" title="Przybliż" aria-label="Przybliż">+</button><button data-z="out" title="Oddal" aria-label="Oddal">−</button><button data-z="reset" title="Wróć do całości" aria-label="Wróć do całości">⤢</button></div>
 <div id="tvLabels"></div>
 <div id="lightbox"><img alt=""><button id="lbClose">×</button></div>
 <div id="loader" class="done"><div><b>Ładowanie modelu budynku…</b><span id="loadPct">0%</span></div></div>
 
-<script type="module" src="js/app.js?v=59"></script>
+<script type="module" src="js/app.js?v=60"></script>
 </body>
 </html>
