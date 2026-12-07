@@ -223,7 +223,7 @@ body.unit #viewBar{left:calc(50% - 192px)}
 body.bld,body.floor{background:radial-gradient(ellipse 80% 70% at 50% 58%,#f4f5f3 0%,#e6eaec 45%,#cdd5da 100%)}
 body.bld #top,body.floor #top{background:linear-gradient(180deg,rgba(18,30,23,.55),rgba(18,30,23,0))}
 #bldHint{display:none}
-@media (max-width:900px){#hero{left:16px;right:16px;bottom:20px}#hero h1{font-size:26px}.phl.sale{padding:7px 11px}.phl.sale b{font-size:15px}.phl:not(.sale){padding:4px 9px;font-size:11px}.phl:not(.sale) span{display:none}}
+@media (max-width:900px){#hero{left:16px;right:16px;bottom:20px}#hero h1{font-size:26px}.phl.sale{padding:7px 11px}.phl.sale b{font-size:15px}.phl:not(.sale){padding:5px 10px;font-size:11px}.phl:not(.sale) b{font-size:12.5px}}
 
 /* ---------- spacer po wnętrzu (panoramy 360°) ---------- */
 #panel .tourCta{display:flex;align-items:center;gap:14px;width:calc(100% - 40px);margin:14px 20px 0;padding:10px;border:0;border-radius:14px;background:var(--green);color:#fff;text-align:left;font-size:12.5px}
