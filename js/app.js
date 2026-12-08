@@ -541,7 +541,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' } };
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' } };
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
@@ -563,6 +563,10 @@ function tvProject(az, x, ly, z) {
 function tvLabels() {
   const box = $('#tvLabels'); if (!box) return;
   const u = TV.u;
+  if (u) {   // cel kamery Blendera = środek bryły mieszkania (jak w turn.py)
+    const b = u.bounds, e = .17, X0 = b[0] - e, X1 = b[2] + e + (b[2] > -.5 ? .3 : 0);
+    TCAM.t = [(X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
+  }
   if (!u || !S.labels || !$('#tview').classList.contains('on')) { box.style.display = 'none'; return; }
   if (!box.dataset.unit || box.dataset.unit !== u.id) {
     box.innerHTML = ''; box.dataset.unit = u.id;
@@ -588,7 +592,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=4'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=5'; TV.frames.push(im);
   }
   TV.i = 9;
 }
