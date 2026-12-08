@@ -592,7 +592,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=5'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=6'; TV.frames.push(im);
   }
   TV.i = 9;
 }
