@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS } from './tour.js?v=19';
+import { openTour, TOURS } from './tour.js?v=20';
 
 /* =====================================================================
    USTAWIENIA
@@ -592,7 +592,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=6'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=7'; TV.frames.push(im);
   }
   TV.i = 9;
 }
