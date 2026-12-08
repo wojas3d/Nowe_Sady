@@ -6,8 +6,8 @@
    ===================================================================== */
 import * as THREE from 'three';
 
-const VER = 20;
-export const TOURS = { 'A1.05': 'data/tour_A1.05.json' };    // A1.04: dodac po wyrenderowaniu spaceru (data/tour_A1.04.json jest gotowe)
+const VER = 21;
+export const TOURS = { 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json' };
 const $ = s => document.querySelector(s);
 const D2R = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
