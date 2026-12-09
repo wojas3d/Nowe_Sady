@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=22';
+import { openTour, TOURS, srcOf } from './tour.js?v=23';
 
 /* =====================================================================
    USTAWIENIA
@@ -541,7 +541,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' } };
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' } };
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
