@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS } from './tour.js?v=21';
+import { openTour, TOURS, srcOf } from './tour.js?v=22';
 
 /* =====================================================================
    USTAWIENIA
@@ -530,7 +530,7 @@ function openUnit(id, keepView, no360) {
   controls.minDistance = 3;
   renderPanel(u); location.hash = id;
   crumbs(); refresh(); updateLabels(true);
-  if (TURN[id] && !no360) showTurn(u); else hideTurn();
+  if (TURN[srcOf(id)] && !no360) showTurn(u); else hideTurn();
   document.querySelectorAll('#viewBar button').forEach(b => { if (b.dataset.v === 'persp') b.classList.add('on'); if (b.dataset.v === 'top') b.classList.remove('on'); });
 }
 function viewTop() {
@@ -580,7 +580,7 @@ function tvLabels() {
 }
 addEventListener('resize', () => tvLabels());
 function showTurn(u) {
-  const t = TURN[u.id]; if (!t) return;
+  const t = TURN[srcOf(u.id)]; if (!t) return;
   document.body.classList.add('turn');
   $('#tview').classList.add('on'); tzReset(); const lb = document.querySelector('#viewBar [data-v=lbl]'); if (lb) lb.classList.toggle('on', S.labels);
   if (TV.u === u && TV.loaded) return;
@@ -685,7 +685,7 @@ function renderPanel(u) {
       <h2>Mieszkanie ${u.id}</h2>
       <span class="badge" style="background:${col}">${STATUS_PL[u.status]}</span><span class="more">szczegóły</span></div>
     <div class="price"><b>${u.price ? money(u.price) : 'Zapytaj o cenę'}</b>${u.ppm2 ? `<span>${u.ppm2.toLocaleString('pl-PL')} zł/m² · brutto, VAT 8%</span>` : ''}</div>
-    ${TOURS[u.id] ? `<button id="pTour" class="tourCta"><img src="assets/tour/${u.id}/salon1_t.webp" alt=""><span><b>Wejdź do środka</b>Spacer po mieszkaniu 360°</span></button>` : ''}
+    ${TOURS[srcOf(u.id)] ? `<button id="pTour" class="tourCta"><img src="assets/tour/${srcOf(u.id)}/salon1_t.webp" alt=""><span><b>Wejdź do środka</b>Spacer po mieszkaniu 360°</span></button>` : ''}
     <div class="specs">
       <div><small>Powierzchnia</small><b>${u.area.toFixed(2)} m²</b></div>
       <div><small>Pokoje</small><b>${u.rooms}</b></div>
@@ -703,8 +703,8 @@ function renderPanel(u) {
     </div>
     <div class="nav"><button id="pPrev">‹ ${prev.id}</button><button id="pFloor">Całe piętro</button><button id="pNext">${next.id} ›</button></div>
     <div class="note">Stan deweloperski · planowane zakończenie budowy I kwartał 2028. Komórka lokatorska 3 500 zł/m², miejsce parkingowe 15 000 zł. Rzut 3D ma charakter poglądowy — wyposażenie nie wchodzi w skład oferty.</div>`;
-  $('#turnBtn').style.display = TURN[u.id] ? '' : 'none';
-  $('#tourBtn').style.display = TOURS[u.id] ? '' : 'none';
+  $('#turnBtn').style.display = TURN[srcOf(u.id)] ? '' : 'none';
+  $('#tourBtn').style.display = TOURS[srcOf(u.id)] ? '' : 'none';
   if ($('#pTour')) $('#pTour').onclick = () => startTour(u);
   $('#pClose').onclick = e => { e.stopPropagation(); goBuilding(u.floor); };
   $('#panel').classList.remove('open');

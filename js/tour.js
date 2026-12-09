@@ -6,8 +6,12 @@
    ===================================================================== */
 import * as THREE from 'three';
 
-const VER = 21;
+const VER = 22;
 export const TOURS = { 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json' };
+// mieszkania o takim samym ukladzie korzystaja z obrotu i spaceru wzorca (roznica wymiarow <= 10 cm)
+export const SRC = { 'A2.04': 'A1.04', 'A3.04': 'A1.04', 'A4.04': 'A1.04',
+  'A2.05': 'A1.05', 'A3.05': 'A1.05', 'A4.05': 'A1.05' };
+export const srcOf = id => SRC[id] || id;
 const $ = s => document.querySelector(s);
 const D2R = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -61,7 +65,7 @@ function build() {
 
 /* ---------- tekstury ---------- */
 const big = () => renderer.capabilities.maxTextureSize >= 6144 && Math.max(innerWidth, innerHeight) * devicePixelRatio > 1100;
-const url = (id, suf = '') => `assets/tour/${unit.id}/${id}${suf}.webp?v=${VER}`;
+const url = (id, suf = '') => `assets/tour/${srcOf(unit.id)}/${id}${suf}.webp?v=${VER}`;
 function texture(id) {
   const key = unit.id + '/' + id;
   if (!cache.has(key)) {
@@ -241,7 +245,7 @@ function tools() {
 }
 
 export async function openTour(u, startId, closed) {
-  if (open || !TOURS[u.id]) return;
+  if (open || !TOURS[srcOf(u.id)]) return;
   if (!root) build();
   open = true; unit = u; onClose = closed; cur = null; busy = false;
   spheres.forEach(s => s.visible = false);
@@ -250,7 +254,7 @@ export async function openTour(u, startId, closed) {
   view.fov = 75; view.auto = false; tools();
   $('#tour .tr-spots').innerHTML = '';
   $('#tour .tr-load').classList.add('on');
-  try { cfg = await fetch(TOURS[u.id] + '?v=' + VER).then(r => r.json()); }
+  try { cfg = await fetch(TOURS[srcOf(u.id)] + '?v=' + VER).then(r => r.json()); }
   catch (e) { $('#tour .tr-load').textContent = 'Nie udało się wczytać spaceru.'; return; }
   fill(); requestAnimationFrame(frame);
   await go(pt(startId) ? startId : cfg.start);
