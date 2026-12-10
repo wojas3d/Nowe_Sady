@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=23';
+import { openTour, TOURS, srcOf } from './tour.js?v=24';
 
 /* =====================================================================
    USTAWIENIA
