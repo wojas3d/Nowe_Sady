@@ -6,12 +6,13 @@
    ===================================================================== */
 import * as THREE from 'three';
 
-const VER = 26;
-export const TOURS = { 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json', 'A1.02': 'data/tour_A1.02.json' };
+const VER = 27;
+export const TOURS = { 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json', 'A1.02': 'data/tour_A1.02.json', 'A1.03': 'data/tour_A1.03.json' };
 // mieszkania o takim samym ukladzie korzystaja z obrotu i spaceru wzorca (roznica wymiarow <= 10 cm)
 export const SRC = { 'A2.04': 'A1.04', 'A3.04': 'A1.04', 'A4.04': 'A1.04',
   'A2.05': 'A1.05', 'A3.05': 'A1.05', 'A4.05': 'A1.05',
-  'A2.02': 'A1.02', 'A3.02': 'A1.02', 'A4.02': 'A1.02' };
+  'A2.02': 'A1.02', 'A3.02': 'A1.02', 'A4.02': 'A1.02',
+  'A2.03': 'A1.03', 'A3.03': 'A1.03', 'A4.03': 'A1.03' };
 export const srcOf = id => SRC[id] || id;
 const $ = s => document.querySelector(s);
 const D2R = Math.PI / 180;

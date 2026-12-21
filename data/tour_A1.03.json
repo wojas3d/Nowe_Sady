@@ -1,0 +1,82 @@
+{
+ "unit": "A1.03",
+ "worldRot": 0,
+ "exposure": 0.0,
+ "plan": {
+  "x0": -6.25,
+  "x1": 1.85,
+  "l0": 14.325,
+  "l1": 22.125
+ },
+ "start": "salon1",
+ "points": [
+  {
+   "id": "salon1",
+   "room": "Salon",
+   "name": "Salon — od strony telewizora",
+   "x": -1.15,
+   "ly": 21.355,
+   "h": 1.5,
+   "yaw": -41,
+   "pitch": -8,
+   "links": [
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "przedpokoj1",
+   "room": "Przedpokój",
+   "name": "Przedpokój",
+   "x": -4.77,
+   "ly": 18.075,
+   "h": 1.5,
+   "yaw": 146,
+   "pitch": -4,
+   "links": [
+    "salon1",
+    "sypialnia1",
+    "lazienka1"
+   ]
+  },
+  {
+   "id": "sypialnia1",
+   "room": "Sypialnia",
+   "name": "Sypialnia — od wejścia",
+   "x": -3.17,
+   "ly": 17.875,
+   "h": 1.5,
+   "yaw": 36,
+   "pitch": -4,
+   "links": [
+    "sypialnia2",
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "sypialnia2",
+   "room": "Sypialnia",
+   "name": "Sypialnia — od strony łóżka",
+   "x": -1.12,
+   "ly": 15.095,
+   "h": 1.5,
+   "yaw": -152,
+   "pitch": -14,
+   "links": [
+    "sypialnia1"
+   ]
+  },
+  {
+   "id": "lazienka1",
+   "room": "Łazienka",
+   "name": "Łazienka",
+   "x": -4.81,
+   "ly": 16.735,
+   "h": 1.55,
+   "yaw": 25,
+   "pitch": -16,
+   "links": [
+    "przedpokoj1"
+   ]
+  }
+ ]
+}
