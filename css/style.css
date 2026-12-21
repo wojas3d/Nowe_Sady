@@ -63,6 +63,7 @@ body.unit #left{transform:translateX(-330px);opacity:0;pointer-events:none}
 #floors{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:15;display:none;flex-direction:column;gap:6px}
 body.bld #floors,body.floor #floors{display:flex}
 body.unit #floors{display:none}
+body.bld #buildings,body.floor #buildings{display:none}   /* budynek wybrany: lista budynkow zbedna, powrot przez "Osiedle" */
 #floors button{width:64px;padding:9px 0;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:var(--glass);color:#fff;font-size:13px;backdrop-filter:blur(8px)}
 #floors button:hover{background:#34503f}
 #floors button.on{background:var(--sand);color:var(--green2);font-weight:700;border-color:var(--sand)}
