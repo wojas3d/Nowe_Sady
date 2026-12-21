@@ -6,7 +6,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 
-const VER = 24;
+const VER = 25;
 export const TOURS = { 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json', 'A1.02': 'data/tour_A1.02.json' };
 // mieszkania o takim samym ukladzie korzystaja z obrotu i spaceru wzorca (roznica wymiarow <= 10 cm)
 export const SRC = { 'A2.04': 'A1.04', 'A3.04': 'A1.04', 'A4.04': 'A1.04',
