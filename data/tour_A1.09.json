@@ -1,0 +1,96 @@
+{
+ "unit": "A1.09",
+ "worldRot": 0,
+ "exposure": 0.0,
+ "plan": {
+  "x0": -15.75,
+  "x1": -7.65,
+  "l0": 15.47,
+  "l1": 25.57
+ },
+ "start": "salon1",
+ "points": [
+  {
+   "id": "salon1",
+   "room": "Salon",
+   "name": "Salon — od strony kuchni",
+   "x": -9.45,
+   "ly": 22.47,
+   "h": 1.5,
+   "yaw": -123,
+   "pitch": -10,
+   "links": [
+    "salon2",
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "salon2",
+   "room": "Salon",
+   "name": "Salon — widok na kuchnię",
+   "x": -11.65,
+   "ly": 22.67,
+   "h": 1.5,
+   "yaw": 114,
+   "pitch": -10,
+   "links": [
+    "salon1"
+   ]
+  },
+  {
+   "id": "przedpokoj1",
+   "room": "Przedpokój",
+   "name": "Przedpokój",
+   "x": -9.2,
+   "ly": 19.82,
+   "h": 1.5,
+   "yaw": -180,
+   "pitch": -4,
+   "links": [
+    "salon1",
+    "sypialnia1",
+    "gabinet1",
+    "lazienka1"
+   ]
+  },
+  {
+   "id": "sypialnia1",
+   "room": "Sypialnia",
+   "name": "Sypialnia",
+   "x": -11.1,
+   "ly": 18.37,
+   "h": 1.5,
+   "yaw": -35,
+   "pitch": -8,
+   "links": [
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "gabinet1",
+   "room": "Gabinet",
+   "name": "Gabinet / pokój dziecka",
+   "x": -10.7,
+   "ly": 20.72,
+   "h": 1.5,
+   "yaw": -85,
+   "pitch": -12,
+   "links": [
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "lazienka1",
+   "room": "Łazienka",
+   "name": "Łazienka",
+   "x": -9.15,
+   "ly": 17.57,
+   "h": 1.55,
+   "yaw": 0,
+   "pitch": -16,
+   "links": [
+    "przedpokoj1"
+   ]
+  }
+ ]
+}
