@@ -27,12 +27,12 @@
   {
    "id": "salon2",
    "room": "Salon",
-   "name": "Salon — widok na kuchnię",
-   "x": -11.65,
-   "ly": 27.9,
+   "name": "Salon",
+   "x": -11.5,
+   "ly": 27.0,
    "h": 1.5,
-   "yaw": 66,
-   "pitch": -10,
+   "yaw": -20,
+   "pitch": -6,
    "links": [
     "salon1"
    ]
