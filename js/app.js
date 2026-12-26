@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=35';
+import { openTour, TOURS, srcOf } from './tour.js?v=48';
 
 /* =====================================================================
    USTAWIENIA
@@ -134,7 +134,7 @@ let CAPS = null;
 async function loadAll() {
   const [est, sh, fu, units, caps] = await Promise.all([
     load('assets/estate.glb'), load('assets/b1_shell.glb?v=5'), load('assets/b1_furn.glb?v=2'),
-    fetch('data/units.json?v=3').then(r => r.json()),
+    fetch('data/units.json?v=4').then(r => r.json()),
     fetch('data/caps.json?v=4').then(r => r.json()),
   ]);
   CAPS = caps;
@@ -541,7 +541,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' } };
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 } };
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
@@ -563,6 +563,7 @@ function tvProject(az, x, ly, z) {
 function tvLabels() {
   const box = $('#tvLabels'); if (!box) return;
   const u = TV.u;
+  if (u) TCAM.R = TURN[srcOf(u.id)]?.R || 15.5;   // duze mieszkania: kamera dalej (jak w turn.py)
   if (u) {   // cel kamery Blendera = środek bryły mieszkania (jak w turn.py)
     const b = u.bounds, e = .17, X0 = b[0] - e, X1 = b[2] + e + (b[2] > -.5 ? .3 : 0);
     TCAM.t = [(X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
@@ -862,7 +863,7 @@ document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => {
    START
    ===================================================================== */
 setMode('estate'); crumbs();
-fetch('data/units.json?v=3').then(r => r.json()).then(buildPhotoLabels);
+fetch('data/units.json?v=4').then(r => r.json()).then(buildPhotoLabels);
 const [startHash, startView, startPoint] = decodeURIComponent(location.hash.slice(1)).split('/');
 if (startHash) $('#loader').classList.remove('done');
 READY = (async function init() {

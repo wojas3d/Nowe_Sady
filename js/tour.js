@@ -6,22 +6,23 @@
    ===================================================================== */
 import * as THREE from 'three';
 
-const VER = 35;
-export const TOURS = { 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json', 'A1.02': 'data/tour_A1.02.json', 'A1.03': 'data/tour_A1.03.json', 'A1.08': 'data/tour_A1.08.json', 'A1.09': 'data/tour_A1.09.json', 'A1.01': 'data/tour_A1.01.json', 'A1.10': 'data/tour_A1.10.json' };
+const VER = 48;
+export const TOURS = { 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json', 'A1.02': 'data/tour_A1.02.json', 'A1.03': 'data/tour_A1.03.json', 'A1.08': 'data/tour_A1.08.json', 'A1.09': 'data/tour_A1.09.json', 'A1.01': 'data/tour_A1.01.json', 'A1.10': 'data/tour_A1.10.json', 'A1.06': 'data/tour_A1.06.json' };
 // mieszkania o takim samym ukladzie korzystaja z obrotu i spaceru wzorca (roznica wymiarow <= 10 cm)
 export const SRC = { 'A2.04': 'A1.04', 'A3.04': 'A1.04', 'A4.04': 'A1.04',
   'A2.05': 'A1.05', 'A3.05': 'A1.05', 'A4.05': 'A1.05',
   'A2.02': 'A1.02', 'A3.02': 'A1.02', 'A4.02': 'A1.02',
   'A2.03': 'A1.03', 'A3.03': 'A1.03', 'A4.03': 'A1.03',
   'A2.08': 'A1.08', 'A3.08': 'A1.08', 'A4.08': 'A1.08', 'A2.09': 'A1.09', 'A3.09': 'A1.09', 'A4.09': 'A1.09',
-  'A2.01': 'A1.01', 'A3.01': 'A1.01', 'A4.01': 'A1.01', 'A2.10': 'A1.10', 'A3.10': 'A1.10', 'A4.10': 'A1.10' };
+  'A2.01': 'A1.01', 'A3.01': 'A1.01', 'A4.01': 'A1.01', 'A2.10': 'A1.10', 'A3.10': 'A1.10', 'A4.10': 'A1.10',
+  'A2.06': 'A1.06', 'A3.06': 'A1.06', 'A4.06': 'A1.06' };
 export const srcOf = id => SRC[id] || id;
 const $ = s => document.querySelector(s);
 const D2R = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 let root, canvas, renderer, scene, camera, spheres, cfg, unit, cur = null, busy = false, open = false, onClose = null;
-const view = { yaw: 0, pitch: -5, fov: 75, vy: 0, vp: 0, auto: false };
+const view = { yaw: 0, pitch: -5, fov: 95, vy: 0, vp: 0, auto: false };
 const cache = new Map();
 
 function build() {
@@ -187,7 +188,13 @@ function frame() {
   if (!cur) return;
   root.querySelectorAll('.tr-spot').forEach(e => {
     const q = pt(e.dataset.to), dist = Math.hypot(q.x - cur.x, q.ly - cur.ly);
-    v3.set(q.x - cur.x, (dist < 1.6 ? .85 : .6) - cur.h, q.ly - cur.ly).normalize().applyMatrix4(camera.matrixWorldInverse);
+    const door = cur.doors?.[e.dataset.to];                // przez drzwi: znacznik na środku futryny
+    if (door) {                                            // dwusieczna kąta między ościeżami
+      const u = door.slice(0, 2).map(([x, ly]) => { const n = Math.hypot(x - cur.x, ly - cur.ly); return [(x - cur.x) / n, (ly - cur.ly) / n, n]; });
+      const dx = u[0][0] + u[1][0], dl = u[0][1] + u[1][1], n = Math.hypot(dx, dl), d = (u[0][2] + u[1][2]) / 2;
+      v3.set(dx / n * d, (door[2] ?? 1.2) - cur.h, dl / n * d);
+    } else v3.set(q.x - cur.x, (dist < 1.6 ? .85 : .6) - cur.h, q.ly - cur.ly);
+    v3.normalize().applyMatrix4(camera.matrixWorldInverse);
     const front = v3.z < -.05; v3.applyMatrix4(camera.projectionMatrix);
     const on = front && Math.abs(v3.x) < 1.15 && Math.abs(v3.y) < 1.15;
     e.style.display = on ? '' : 'none';
@@ -255,7 +262,7 @@ export async function openTour(u, startId, closed) {
   spheres.forEach(s => s.visible = false);
   root.classList.add('on'); root.classList.remove('used'); root.classList.toggle('nomap', innerWidth < 700);
   document.body.classList.add('touring');
-  view.fov = 75; view.auto = false; tools();
+  view.fov = 95; view.auto = false; tools();          // domyślnie maksymalne oddalenie; „+” przybliża
   $('#tour .tr-spots').innerHTML = '';
   $('#tour .tr-load').classList.add('on');
   try { cfg = await fetch(TOURS[srcOf(u.id)] + '?v=' + VER).then(r => r.json()); }

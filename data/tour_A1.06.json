@@ -1,0 +1,266 @@
+{
+ "unit": "A1.06",
+ "worldRot": 0,
+ "exposure": 0.0,
+ "plan": {
+  "x0": -15.75,
+  "x1": 1.65,
+  "l0": 43.5,
+  "l1": 50.8
+ },
+ "start": "salon1",
+ "points": [
+  {
+   "id": "salon1",
+   "room": "Salon",
+   "name": "Salon",
+   "x": -11.5,
+   "ly": 49.35,
+   "h": 1.5,
+   "yaw": 75,
+   "pitch": -8,
+   "links": [
+    "kuchnia1",
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "kuchnia1",
+   "room": "Kuchnia",
+   "name": "Kuchnia",
+   "x": -10.0,
+   "ly": 46.05,
+   "h": 1.5,
+   "yaw": -80,
+   "pitch": -12,
+   "links": [
+    "salon1",
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "przedpokoj1",
+   "room": "Przedpokój",
+   "name": "Przedpokój",
+   "x": -7.75,
+   "ly": 46.1,
+   "h": 1.5,
+   "yaw": 75,
+   "pitch": -6,
+   "links": [
+    "salon1",
+    "kuchnia1",
+    "korytarz1",
+    "gabinet1"
+   ],
+   "doors": {
+    "gabinet1": [
+     [
+      -7.8,
+      47.46
+     ],
+     [
+      -6.877,
+      47.46
+     ]
+    ]
+   }
+  },
+  {
+   "id": "korytarz1",
+   "room": "Przedpokój",
+   "name": "Korytarz",
+   "x": -4.9,
+   "ly": 46.8,
+   "h": 1.5,
+   "yaw": 90,
+   "pitch": -6,
+   "links": [
+    "przedpokoj1",
+    "sypialnia1",
+    "pokoj1",
+    "lazienka1",
+    "gabinet1"
+   ],
+   "doors": {
+    "sypialnia1": [
+     [
+      -3.912,
+      47.46
+     ],
+     [
+      -3.0,
+      47.46
+     ]
+    ],
+    "pokoj1": [
+     [
+      -2.835,
+      46.35
+     ],
+     [
+      -2.835,
+      47.26
+     ]
+    ],
+    "lazienka1": [
+     [
+      -4.89,
+      46.13
+     ],
+     [
+      -3.958,
+      46.13
+     ]
+    ],
+    "gabinet1": [
+     [
+      -7.8,
+      47.46
+     ],
+     [
+      -6.877,
+      47.46
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sypialnia1",
+   "room": "Sypialnia",
+   "name": "Sypialnia",
+   "x": -3.05,
+   "ly": 49.25,
+   "h": 1.5,
+   "yaw": -100,
+   "pitch": -10,
+   "links": [
+    "korytarz1",
+    "lazienka1",
+    "pokoj1"
+   ],
+   "doors": {
+    "lazienka1": [
+     [
+      -3.93,
+      47.46
+     ],
+     [
+      -3.75,
+      47.46
+     ],
+     1.5
+    ],
+    "korytarz1": [
+     [
+      -3.65,
+      47.46
+     ],
+     [
+      -3.25,
+      47.46
+     ],
+     0.7
+    ],
+    "pokoj1": [
+     [
+      -3.15,
+      47.46
+     ],
+     [
+      -2.97,
+      47.46
+     ],
+     1.5
+    ]
+   }
+  },
+  {
+   "id": "pokoj1",
+   "room": "Pokój dziecięcy",
+   "name": "Pokój dziecięcy",
+   "x": -2.57,
+   "ly": 47.1,
+   "h": 1.55,
+   "yaw": 40,
+   "pitch": -14,
+   "links": [
+    "korytarz1"
+   ],
+   "doors": {
+    "korytarz1": [
+     [
+      -2.835,
+      46.35
+     ],
+     [
+      -2.835,
+      47.26
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gabinet1",
+   "room": "Gabinet",
+   "name": "Gabinet",
+   "x": -7.45,
+   "ly": 48.35,
+   "h": 1.5,
+   "yaw": -125,
+   "pitch": -12,
+   "links": [
+    "przedpokoj1"
+   ],
+   "doors": {
+    "przedpokoj1": [
+     [
+      -7.8,
+      47.46
+     ],
+     [
+      -6.877,
+      47.46
+     ]
+    ]
+   }
+  },
+  {
+   "id": "lazienka1",
+   "room": "Łazienka",
+   "name": "Łazienka",
+   "x": -4.42,
+   "ly": 46.08,
+   "h": 1.55,
+   "yaw": 0,
+   "pitch": -18,
+   "links": [
+    "korytarz1",
+    "pokoj1",
+    "sypialnia1"
+   ],
+   "doors": {
+    "pokoj1": [
+     [
+      -2.835,
+      46.35
+     ],
+     [
+      -2.835,
+      47.26
+     ]
+    ],
+    "sypialnia1": [
+     [
+      -3.912,
+      47.46
+     ],
+     [
+      -3.0,
+      47.46
+     ]
+    ]
+   }
+  }
+ ]
+}
