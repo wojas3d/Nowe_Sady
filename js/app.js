@@ -549,7 +549,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 } };
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 }, 'A0.04': { n: 36, path: 'assets/360/A0.04/', R: 24.5, dy: .08, ogr: 8.7 } };
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
@@ -574,7 +574,8 @@ function tvLabels() {
   if (u) TCAM.R = TURN[srcOf(u.id)]?.R || 15.5, TCAM.dy = TURN[srcOf(u.id)]?.dy || 0;   // duze mieszkania: kamera dalej (jak w turn.py)
   if (u) {   // cel kamery Blendera = środek bryły mieszkania (jak w turn.py)
     const b = u.bounds, e = .17, X0 = b[0] - e, X1 = b[2] + e + (b[2] > -.5 ? .3 : 0);
-    TCAM.t = [(X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
+    const ogr = TURN[srcOf(u.id)]?.ogr;                                                        // parter: kadr obejmuje ogródek
+    TCAM.t = [ogr ? (X0 + ogr) / 2 : (X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
   }
   if (!u || !S.labels || !$('#tview').classList.contains('on')) { box.style.display = 'none'; return; }
   if (!box.dataset.unit || box.dataset.unit !== u.id) {
