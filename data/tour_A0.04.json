@@ -1,0 +1,136 @@
+{
+ "unit": "A0.04",
+ "worldRot": 0,
+ "exposure": 0.0,
+ "plan": {
+  "x0": -6.4,
+  "x1": 0.2,
+  "l0": 29.8,
+  "l1": 36.2
+ },
+ "start": "salon1",
+ "points": [
+  {
+   "id": "salon1",
+   "room": "Salon",
+   "name": "Salon",
+   "x": -2.7,
+   "ly": 31.75,
+   "h": 1.5,
+   "yaw": 110,
+   "pitch": -10,
+   "links": [
+    "kuchnia1",
+    "sypialnia1",
+    "przedpokoj1"
+   ],
+   "doors": {
+    "sypialnia1": [
+     [
+      -3.09,
+      33.47
+     ],
+     [
+      -2.17,
+      33.47
+     ],
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "kuchnia1",
+   "room": "Kuchnia",
+   "name": "Kuchnia",
+   "x": -3.55,
+   "ly": 31.8,
+   "h": 1.5,
+   "yaw": -10,
+   "pitch": -14,
+   "links": [
+    "salon1",
+    "przedpokoj1"
+   ]
+  },
+  {
+   "id": "przedpokoj1",
+   "room": "Przedpokój",
+   "name": "Przedpokój",
+   "x": -5.2,
+   "ly": 32.2,
+   "h": 1.5,
+   "yaw": 85,
+   "pitch": -10,
+   "links": [
+    "salon1",
+    "kuchnia1",
+    "lazienka1"
+   ],
+   "doors": {
+    "lazienka1": [
+     [
+      -5.12,
+      33.47
+     ],
+     [
+      -4.2,
+      33.47
+     ],
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "sypialnia1",
+   "room": "Sypialnia",
+   "name": "Sypialnia",
+   "x": -2.55,
+   "ly": 35.2,
+   "h": 1.5,
+   "yaw": 100,
+   "pitch": -10,
+   "links": [
+    "salon1"
+   ],
+   "doors": {
+    "salon1": [
+     [
+      -3.09,
+      33.57
+     ],
+     [
+      -2.17,
+      33.57
+     ],
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "lazienka1",
+   "room": "Łazienka",
+   "name": "Łazienka",
+   "x": -4.85,
+   "ly": 34.05,
+   "h": 1.5,
+   "yaw": 150,
+   "pitch": -22,
+   "links": [
+    "przedpokoj1"
+   ],
+   "doors": {
+    "przedpokoj1": [
+     [
+      -5.12,
+      33.57
+     ],
+     [
+      -4.2,
+      33.57
+     ],
+     1.1
+    ]
+   }
+  }
+ ]
+}
