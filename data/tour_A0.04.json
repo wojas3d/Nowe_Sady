@@ -14,16 +14,15 @@
    "id": "salon1",
    "room": "Salon",
    "name": "Salon",
-   "x": -3.15,
-   "ly": 32.45,
+   "x": -0.6,
+   "ly": 31.95,
    "h": 1.5,
-   "yaw": 108,
-   "pitch": -10,
+   "yaw": 90,
+   "pitch": -12,
    "links": [
-    "salon2",
-    "kuchnia1",
+    "przedpokoj1",
     "sypialnia1",
-    "przedpokoj1"
+    "lazienka1"
    ],
    "doors": {
     "sypialnia1": [
@@ -36,37 +35,19 @@
       33.47
      ],
      1.1
+    ],
+    "lazienka1": [
+     [
+      -5.12,
+      33.47
+     ],
+     [
+      -4.2,
+      33.47
+     ],
+     1.1
     ]
    }
-  },
-  {
-   "id": "salon2",
-   "room": "Salon",
-   "name": "Salon — przy tarasie",
-   "x": -0.6,
-   "ly": 31.95,
-   "h": 1.5,
-   "yaw": 90,
-   "pitch": -12,
-   "links": [
-    "salon1",
-    "kuchnia1"
-   ]
-  },
-  {
-   "id": "kuchnia1",
-   "room": "Kuchnia",
-   "name": "Kuchnia",
-   "x": -3.55,
-   "ly": 31.8,
-   "h": 1.5,
-   "yaw": -10,
-   "pitch": -14,
-   "links": [
-    "salon1",
-    "przedpokoj1",
-    "salon2"
-   ]
   },
   {
    "id": "przedpokoj1",
@@ -79,7 +60,7 @@
    "pitch": -10,
    "links": [
     "salon1",
-    "kuchnia1",
+    "sypialnia1",
     "lazienka1"
    ],
    "doors": {
@@ -90,6 +71,17 @@
      ],
      [
       -4.2,
+      33.47
+     ],
+     1.1
+    ],
+    "sypialnia1": [
+     [
+      -3.09,
+      33.47
+     ],
+     [
+      -2.17,
       33.47
      ],
      1.1
