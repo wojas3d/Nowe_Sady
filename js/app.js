@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=49';
+import { openTour, TOURS, srcOf } from './tour.js?v=65';
 
 /* =====================================================================
    USTAWIENIA
@@ -134,7 +134,7 @@ let CAPS = null;
 async function loadAll() {
   const [est, sh, fu, units, caps] = await Promise.all([
     load('assets/estate.glb'), load('assets/b1_shell.glb?v=5'), load('assets/b1_furn.glb?v=2'),
-    fetch('data/units.json?v=4').then(r => r.json()),
+    fetch('data/units.json?v=6').then(r => r.json()),
     fetch('data/caps.json?v=4').then(r => r.json()),
   ]);
   CAPS = caps;
@@ -541,7 +541,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 } };
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 } };
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
@@ -558,12 +558,12 @@ function tvProject(az, x, ly, z) {
   let r = [f[1], -f[0], 0]; const rl = Math.hypot(...r); r = r.map(a => a / rl);           // f x (0,0,1)
   const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
   const p = [x - loc[0], -ly - loc[1], z - loc[2]], d = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const zc = d(p, f); return [.5 + TCAM.fx * d(p, r) / zc, .5 - TCAM.fx * TCAM.asp * d(p, up) / zc];
+  const zc = d(p, f); return [.5 + TCAM.fx * d(p, r) / zc, .5 - TCAM.fx * TCAM.asp * d(p, up) / zc - (TCAM.dy || 0)];
 }
 function tvLabels() {
   const box = $('#tvLabels'); if (!box) return;
   const u = TV.u;
-  if (u) TCAM.R = TURN[srcOf(u.id)]?.R || 15.5;   // duze mieszkania: kamera dalej (jak w turn.py)
+  if (u) TCAM.R = TURN[srcOf(u.id)]?.R || 15.5, TCAM.dy = TURN[srcOf(u.id)]?.dy || 0;   // duze mieszkania: kamera dalej (jak w turn.py)
   if (u) {   // cel kamery Blendera = środek bryły mieszkania (jak w turn.py)
     const b = u.bounds, e = .17, X0 = b[0] - e, X1 = b[2] + e + (b[2] > -.5 ? .3 : 0);
     TCAM.t = [(X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
@@ -593,7 +593,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=11'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=13'; TV.frames.push(im);
   }
   TV.i = 9;
 }
@@ -863,7 +863,7 @@ document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => {
    START
    ===================================================================== */
 setMode('estate'); crumbs();
-fetch('data/units.json?v=4').then(r => r.json()).then(buildPhotoLabels);
+fetch('data/units.json?v=6').then(r => r.json()).then(buildPhotoLabels);
 const [startHash, startView, startPoint] = decodeURIComponent(location.hash.slice(1)).split('/');
 if (startHash) $('#loader').classList.remove('done');
 READY = (async function init() {
