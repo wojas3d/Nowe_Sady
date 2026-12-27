@@ -97,9 +97,17 @@ noClip(shellPlanes, -10, 100); noClip(slabPlanes, -10, 100); noClip(furnPlanes, 
    ===================================================================== */
 const loadMgr = new THREE.LoadingManager();
 const gltf = new GLTFLoader(loadMgr);
-const load = url => new Promise((res, rej) => gltf.load(url, res, e => {
+// słaby zasięg: zerwane pobieranie ponawiamy (3 próby), zanim pokażemy błąd
+async function retry(fn, tries = 3) {
+  for (let i = 1; ; i++) {
+    try { return await fn(); }
+    catch (e) { if (i >= tries) throw e; await new Promise(r => setTimeout(r, i * 1500)); }
+  }
+}
+const getJSON = url => retry(() => fetch(url).then(r => { if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); }));
+const load = url => retry(() => new Promise((res, rej) => gltf.load(url, res, e => {
   if (url.includes('estate') && e.total) $('#loadPct').textContent = Math.round(e.loaded / e.total * 100) + '%';
-}, rej));
+}, rej)));
 
 const estateMats = new Set();
 const estateGroup = new THREE.Group(); scene.add(estateGroup);
@@ -134,8 +142,8 @@ let CAPS = null;
 async function loadAll() {
   const [est, sh, fu, units, caps] = await Promise.all([
     load('assets/estate.glb'), load('assets/b1_shell.glb?v=5'), load('assets/b1_furn.glb?v=2'),
-    fetch('data/units.json?v=6').then(r => r.json()),
-    fetch('data/caps.json?v=4').then(r => r.json()),
+    getJSON('data/units.json?v=6'),
+    getJSON('data/caps.json?v=4'),
   ]);
   CAPS = caps;
   est.scene.traverse(o => {
@@ -863,7 +871,7 @@ document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => {
    START
    ===================================================================== */
 setMode('estate'); crumbs();
-fetch('data/units.json?v=6').then(r => r.json()).then(buildPhotoLabels);
+getJSON('data/units.json?v=6').then(buildPhotoLabels);
 const [startHash, startView, startPoint] = decodeURIComponent(location.hash.slice(1)).split('/');
 if (startHash) $('#loader').classList.remove('done');
 READY = (async function init() {
@@ -879,4 +887,4 @@ READY = (async function init() {
   });
 })();
 READY.then(() => { if (byId[startHash]) { $('#loader').classList.add('done'); openUnit(startHash); if (startView === 'spacer') startTour(byId[startHash], startPoint); } else if (startHash) $('#loader').classList.add('done'); })
-  .catch(e => { console.error(e); $('#loader').classList.remove('done'); $('#loader').innerHTML = '<div><b>Błąd ładowania</b><br><small>' + e.message + '</small><br><small>Uruchom stronę przez serwer HTTP (start.bat).</small></div>'; });
+  .catch(e => { console.error(e); $('#loader').classList.remove('done'); $('#loader').innerHTML = '<div><b>Nie udało się pobrać danych</b><small>Sprawdź połączenie z internetem i spróbuj jeszcze raz.</small><button type="button" onclick="location.reload()">Spróbuj ponownie</button></div>'; });
