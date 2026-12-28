@@ -1,0 +1,142 @@
+{
+ "unit": "A0.07",
+ "start": "salon1",
+ "points": [
+  {
+   "id": "salon1",
+   "room": "Pokój dzienny z aneksem kuchennym",
+   "name": "Salon",
+   "x": -13.3,
+   "ly": 48.6,
+   "h": 1.5,
+   "yaw": 100,
+   "pitch": -12,
+   "links": [
+    "przedpokoj1"
+   ],
+   "doors": {
+    "przedpokoj1": [
+     [
+      -10.9,
+      46.85
+     ],
+     [
+      -9.25,
+      46.85
+     ],
+     0.9
+    ]
+   }
+  },
+  {
+   "id": "przedpokoj1",
+   "room": "Przedpokój",
+   "name": "Przedpokój",
+   "x": -8.6,
+   "ly": 46.15,
+   "h": 1.5,
+   "yaw": -80,
+   "pitch": -10,
+   "links": [
+    "salon1",
+    "sypialnia1",
+    "lazienka1"
+   ],
+   "doors": {
+    "salon1": [
+     [
+      -10.9,
+      46.85
+     ],
+     [
+      -9.25,
+      46.85
+     ],
+     0.9
+    ],
+    "sypialnia1": [
+     [
+      -9.05,
+      47.5
+     ],
+     [
+      -8.15,
+      47.5
+     ],
+     1.1
+    ],
+    "lazienka1": [
+     [
+      -10.915,
+      45.72
+     ],
+     [
+      -10.915,
+      46.6
+     ],
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "sypialnia1",
+   "room": "Sypialnia",
+   "name": "Sypialnia",
+   "x": -8.65,
+   "ly": 48.9,
+   "h": 1.5,
+   "yaw": 90,
+   "pitch": -14,
+   "links": [
+    "przedpokoj1"
+   ],
+   "doors": {
+    "przedpokoj1": [
+     [
+      -9.05,
+      47.5
+     ],
+     [
+      -8.15,
+      47.5
+     ],
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "lazienka1",
+   "room": "Łazienka",
+   "name": "Łazienka",
+   "x": -11.35,
+   "ly": 46.15,
+   "h": 1.5,
+   "yaw": -100,
+   "pitch": -20,
+   "links": [
+    "przedpokoj1"
+   ],
+   "doors": {
+    "przedpokoj1": [
+     [
+      -10.915,
+      45.72
+     ],
+     [
+      -10.915,
+      46.6
+     ],
+     1.1
+    ]
+   }
+  }
+ ],
+ "worldRot": 0,
+ "exposure": 0.0,
+ "plan": {
+  "x0": -14.3,
+  "x1": -6.0,
+  "l0": 44.55,
+  "l1": 50.7
+ }
+}

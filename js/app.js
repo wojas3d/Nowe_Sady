@@ -5,7 +5,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=73';
+import { openTour, TOURS, srcOf } from './tour.js?v=76';
 
 /* =====================================================================
    USTAWIENIA
@@ -605,7 +605,7 @@ function tvLabels() {
   const rc = $('#tvImg').getBoundingClientRect(); box.style.display = 'block';
   [...box.children].forEach((d, k) => {
     const r = u.rooms_list[k];                                    // ostatni opis bez pomieszczenia = ogródek (po wschodniej stronie mieszkania)
-    const [a, b] = tvProject(TV.i * 10 * Math.PI / 180, ...(r ? [r.c[0], r.c[1], 1.0] : [(u.bounds[2] + TURN[srcOf(u.id)].ogr) / 2, -(u.bounds[1] + u.bounds[3]) / 2, 0]));
+    const [a, b] = tvProject(TV.i * 10 * Math.PI / 180, ...(r ? [r.c[0], r.c[1], 1.0] : TURN[srcOf(u.id)].og ? [...TURN[srcOf(u.id)].og, 0] : [(u.bounds[2] + TURN[srcOf(u.id)].ogr) / 2, -(u.bounds[1] + u.bounds[3]) / 2, 0]));
     d.style.left = rc.left + a * rc.width + 'px'; d.style.top = rc.top + b * rc.height + 'px';
   });
 }
