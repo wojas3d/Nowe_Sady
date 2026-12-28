@@ -5,7 +5,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=76';
+import { openTour, TOURS, srcOf } from './tour.js?v=77';
 
 /* =====================================================================
    USTAWIENIA
@@ -567,7 +567,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 }, 'A0.04': { n: 36, path: 'assets/360/A0.04/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.06': { n: 36, path: 'assets/360/A0.06/', R: 32, dy: .083, ogr: 8.7, c: [1.23, -51.5] } };
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 }, 'A0.04': { n: 36, path: 'assets/360/A0.04/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.06': { n: 36, path: 'assets/360/A0.06/', R: 32, dy: .083, ogr: 8.7, c: [1.23, -51.5] }, 'A0.07': { n: 36, path: 'assets/360/A0.07/', R: 33, dy: .0907, ogr: -6.1, c: [-15.7, -52.2], og: [-19.5, 53.5] } };
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
@@ -623,7 +623,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=15'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=16'; TV.frames.push(im);
   }
   TV.i = 9;
 }
