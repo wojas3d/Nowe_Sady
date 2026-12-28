@@ -5,7 +5,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=69';
+import { openTour, TOURS, srcOf } from './tour.js?v=73';
 
 /* =====================================================================
    USTAWIENIA
@@ -142,7 +142,7 @@ function tone(m) {
 }
 let CAPS = null;
 async function loadAll() {
-  const ogrP = load('assets/ogrodki_A.glb?v=2').catch(e => (console.warn('ogrodki_A.glb', e), null));   // równolegle z resztą
+  const ogrP = load('assets/ogrodki_A.glb?v=5').catch(e => (console.warn('ogrodki_A.glb', e), null));   // równolegle z resztą
   const [est, sh, fu, units, caps] = await Promise.all([
     load('assets/estate.glb'), load('assets/b1_shell.glb?v=5'), load('assets/b1_furn.glb?v=2'),
     getJSON('data/units.json?v=6'),
@@ -150,15 +150,16 @@ async function loadAll() {
   ]);
   CAPS = caps;
   /* ogródki budynku A (płot panelowy, tarasy, trawniki) z makieta_bloki_I-IV_v2.blend — _skrypty/export_ogrodki_A.py;
-     stare gęste płoty z estate.glb są wtedy ukryte. Brak pliku = strona działa jak dawniej. */
+     stare gęste płoty z estate.glb są wtedy ukryte, tak samo stary chodnik przed klatką (mesh_37 leżał
+     dokładnie w płaszczyźnie nowego i migał). Brak pliku = strona działa jak dawniej. */
   const ogr = await ogrP;
-  const STARE_PLOTY = /^(ploty_i_ii_prety|mesh_78$)/i;   // three.js zmienia nazwy (Mesh_78 -> mesh_78)
+  const STARE_PLOTY = /^(ploty_i_ii_prety|mesh_78$|mesh_37$)/i;   // three.js zmienia nazwy (Mesh_78 -> mesh_78)
   if (ogr) {
     ogr.scene.traverse(o => {
       if (!o.isMesh) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(m => { m.envMapIntensity = .3; tone(m); });
-      o.castShadow = /Ogrodzenie/.test(o.name); o.receiveShadow = true;
+      o.castShadow = o.receiveShadow = false;   // bez cienia: trawnik za blokiem byl prawie czarny
     });
     estateGroup.add(ogr.scene);
   }
@@ -170,7 +171,7 @@ async function loadAll() {
     o.updateWorldMatrix(true, false);
     const bb = new THREE.Box3().setFromObject(o);   // obiekty spoza budynku A w ogóle nie są rysowane
     if (bb.max.x < KEEP.x0 || bb.min.x > KEEP.x1 || bb.max.z < KEEP.z0 || bb.min.z > KEEP.z1 || bb.max.y < KEEP.y0) o.visible = false;
-    else o.castShadow = o.receiveShadow = true;
+    else o.castShadow = true;                        // teren nie przyjmuje cienia bloku
   });
   estateGroup.add(est.scene);
   const shMeshes = [], fuMeshes = [];
@@ -481,7 +482,7 @@ function setStudio(on, unit) {
     dir.target.position.set(0, 0, BZ + 25.6); dir.position.set(75, 105, 30).add(dir.target.position);   // słońce od strony wejść i balkonów (wschód)
     const sc = dir.shadow.camera; sc.left = sc.bottom = -46; sc.right = sc.top = 46; sc.near = 20; sc.far = 320; sc.updateProjectionMatrix();
     dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0006; dir.shadow.normalBias = 0.05; dir.shadow.radius = 4;
-    shadowFloor.position.set(0, -0.04, BZ + 25.6);
+    shadowFloor.position.set(0, -0.04, BZ + 25.6); shadowFloor.visible = false;
   }
 }
 const plinth = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: .8 }));
@@ -566,7 +567,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 }, 'A0.04': { n: 36, path: 'assets/360/A0.04/', R: 24.5, dy: .08, ogr: 8.7 } };
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 }, 'A0.04': { n: 36, path: 'assets/360/A0.04/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.06': { n: 36, path: 'assets/360/A0.06/', R: 32, dy: .083, ogr: 8.7, c: [1.23, -51.5] } };
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
@@ -592,16 +593,19 @@ function tvLabels() {
   if (u) {   // cel kamery Blendera = środek bryły mieszkania (jak w turn.py)
     const b = u.bounds, e = .17, X0 = b[0] - e, X1 = b[2] + e + (b[2] > -.5 ? .3 : 0);
     const ogr = TURN[srcOf(u.id)]?.ogr;                                                        // parter: kadr obejmuje ogródek
-    TCAM.t = [ogr ? (X0 + ogr) / 2 : (X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
+    const c = TURN[srcOf(u.id)]?.c;                                                            // duzy ogrod w ksztalcie L: wlasny cel kamery
+    TCAM.t = c ? [c[0], c[1], .5] : [ogr ? (X0 + ogr) / 2 : (X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
   }
   if (!u || !S.labels || !$('#tview').classList.contains('on')) { box.style.display = 'none'; return; }
   if (!box.dataset.unit || box.dataset.unit !== u.id) {
     box.innerHTML = ''; box.dataset.unit = u.id;
     u.rooms_list.forEach(r => { const d = document.createElement('div'); d.innerHTML = `<b>${r.name.replace(' z aneksem kuchennym', '')}</b>${r.area.toFixed(1).replace('.', ',')} m²`; box.appendChild(d); });
+    if (TURN[srcOf(u.id)]?.ogr && /Ogr/.test(u.outdoor)) { const d = document.createElement('div'); d.className = 'ogr'; d.innerHTML = `<b>Ogród</b>${u.outdoor.replace(/^Ogród\s*/, '')}`; box.appendChild(d); }
   }
   const rc = $('#tvImg').getBoundingClientRect(); box.style.display = 'block';
   [...box.children].forEach((d, k) => {
-    const r = u.rooms_list[k], [a, b] = tvProject(TV.i * 10 * Math.PI / 180, r.c[0], r.c[1], 1.0);
+    const r = u.rooms_list[k];                                    // ostatni opis bez pomieszczenia = ogródek (po wschodniej stronie mieszkania)
+    const [a, b] = tvProject(TV.i * 10 * Math.PI / 180, ...(r ? [r.c[0], r.c[1], 1.0] : [(u.bounds[2] + TURN[srcOf(u.id)].ogr) / 2, -(u.bounds[1] + u.bounds[3]) / 2, 0]));
     d.style.left = rc.left + a * rc.width + 'px'; d.style.top = rc.top + b * rc.height + 'px';
   });
 }
@@ -619,7 +623,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=14'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=15'; TV.frames.push(im);
   }
   TV.i = 9;
 }

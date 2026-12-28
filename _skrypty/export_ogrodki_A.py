@@ -6,7 +6,7 @@ import bpy, bmesh, sys
 from mathutils import Vector
 out = sys.argv[sys.argv.index('--') + 1]
 KOL = ['PLAN_Ogrodzenia', 'PLAN_Tarasy', 'PLAN_Trawniki', 'PLAN_Opaski', 'PLAN_Chodniki', 'PLAN_Inne_utwardzone']
-X0, X1, Y0, Y1 = -19.5, 16.4, -103.4, -35.2
+X0, X1, Y0, Y1 = -19.5, 16.4, -103.4, -34.9     # plot szczytowy od polnocy stoi na Y -35,08 - musi sie miescic
 zostaw = set()
 for cn in KOL:
     c = bpy.data.collections.get(cn)

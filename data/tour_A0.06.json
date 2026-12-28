@@ -1,0 +1,155 @@
+{
+ "unit": "A0.06",
+ "start": "salon1",
+ "points": [
+  {
+   "id": "salon1",
+   "room": "Pokój dzienny z aneksem kuchennym",
+   "name": "Salon",
+   "x": -0.65,
+   "ly": 48.6,
+   "h": 1.5,
+   "yaw": -75,
+   "pitch": -12,
+   "links": [
+    "przedpokoj1",
+    "sypialnia1",
+    "lazienka1"
+   ],
+   "doors": {
+    "sypialnia1": [
+     [
+      -3.645,
+      46.05
+     ],
+     [
+      -3.645,
+      46.98
+     ],
+     0.85
+    ],
+    "lazienka1": [
+     [
+      -5.25,
+      46.02
+     ],
+     [
+      -4.33,
+      46.02
+     ],
+     1.75
+    ],
+    "przedpokoj1": [
+     [
+      -5.97,
+      46.2
+     ],
+     [
+      -5.97,
+      47.15
+     ],
+     1.15
+    ]
+   }
+  },
+  {
+   "id": "przedpokoj1",
+   "room": "Przedpokój",
+   "name": "Przedpokój",
+   "x": -5.0,
+   "ly": 46.7,
+   "h": 1.5,
+   "yaw": 65,
+   "pitch": -10,
+   "links": [
+    "salon1",
+    "sypialnia1",
+    "lazienka1"
+   ],
+   "doors": {
+    "lazienka1": [
+     [
+      -5.25,
+      46.02
+     ],
+     [
+      -4.33,
+      46.02
+     ],
+     1.1
+    ],
+    "sypialnia1": [
+     [
+      -3.685,
+      46.05
+     ],
+     [
+      -3.685,
+      46.98
+     ],
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "sypialnia1",
+   "room": "Sypialnia",
+   "name": "Sypialnia",
+   "x": -2.75,
+   "ly": 46.5,
+   "h": 1.5,
+   "yaw": 100,
+   "pitch": -12,
+   "links": [
+    "przedpokoj1"
+   ],
+   "doors": {
+    "przedpokoj1": [
+     [
+      -3.645,
+      46.05
+     ],
+     [
+      -3.645,
+      46.98
+     ],
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "lazienka1",
+   "room": "Łazienka",
+   "name": "Łazienka",
+   "x": -4.8,
+   "ly": 45.3,
+   "h": 1.5,
+   "yaw": -20,
+   "pitch": -20,
+   "links": [
+    "przedpokoj1"
+   ],
+   "doors": {
+    "przedpokoj1": [
+     [
+      -5.25,
+      46.0
+     ],
+     [
+      -4.33,
+      46.0
+     ],
+     1.1
+    ]
+   }
+  }
+ ],
+ "worldRot": 0,
+ "exposure": 0.0,
+ "plan": {
+  "x0": -6.4,
+  "x1": 0.13,
+  "l0": 43.55,
+  "l1": 50.62
+ }
+}
