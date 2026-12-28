@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -97,6 +98,7 @@ noClip(shellPlanes, -10, 100); noClip(slabPlanes, -10, 100); noClip(furnPlanes, 
    ===================================================================== */
 const loadMgr = new THREE.LoadingManager();
 const gltf = new GLTFLoader(loadMgr);
+gltf.setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/'));   // ogrodki_A.glb
 // słaby zasięg: zerwane pobieranie ponawiamy (3 próby), zanim pokażemy błąd
 async function retry(fn, tries = 3) {
   for (let i = 1; ; i++) {
@@ -140,14 +142,29 @@ function tone(m) {
 }
 let CAPS = null;
 async function loadAll() {
+  const ogrP = load('assets/ogrodki_A.glb?v=2').catch(e => (console.warn('ogrodki_A.glb', e), null));   // równolegle z resztą
   const [est, sh, fu, units, caps] = await Promise.all([
     load('assets/estate.glb'), load('assets/b1_shell.glb?v=5'), load('assets/b1_furn.glb?v=2'),
     getJSON('data/units.json?v=6'),
     getJSON('data/caps.json?v=4'),
   ]);
   CAPS = caps;
+  /* ogródki budynku A (płot panelowy, tarasy, trawniki) z makieta_bloki_I-IV_v2.blend — _skrypty/export_ogrodki_A.py;
+     stare gęste płoty z estate.glb są wtedy ukryte. Brak pliku = strona działa jak dawniej. */
+  const ogr = await ogrP;
+  const STARE_PLOTY = /^(ploty_i_ii_prety|mesh_78$)/i;   // three.js zmienia nazwy (Mesh_78 -> mesh_78)
+  if (ogr) {
+    ogr.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => { m.envMapIntensity = .3; tone(m); });
+      o.castShadow = /Ogrodzenie/.test(o.name); o.receiveShadow = true;
+    });
+    estateGroup.add(ogr.scene);
+  }
   est.scene.traverse(o => {
     if (!o.isMesh) return;
+    if (ogr && STARE_PLOTY.test(o.name)) { o.visible = false; return; }
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     mats.forEach(m => { m.clippingPlanes = estatePlanes; m.clipIntersection = false; m.clipShadows = true; estateMats.add(m); m.envMapIntensity = .3; tone(m); });
     o.updateWorldMatrix(true, false);
