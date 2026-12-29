@@ -146,7 +146,7 @@ async function loadAll() {
   const ogrP = load('assets/ogrodki_A.glb?v=5').catch(e => (console.warn('ogrodki_A.glb', e), null));   // równolegle z resztą
   const [est, sh, fu, units, caps] = await Promise.all([
     load('assets/estate.glb'), load('assets/b1_shell.glb?v=5'), load('assets/b1_furn.glb?v=2'),
-    getJSON('data/units.json?v=6'),
+    getJSON('data/units.json?v=7'),
     getJSON('data/caps.json?v=4'),
   ]);
   CAPS = caps;
@@ -934,7 +934,7 @@ document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => {
    START
    ===================================================================== */
 setMode('estate'); crumbs();
-getJSON('data/units.json?v=6').then(buildPhotoLabels);
+getJSON('data/units.json?v=7').then(buildPhotoLabels);
 const [startHash, startView, startPoint] = decodeURIComponent(location.hash.slice(1)).split('/');
 if (startHash) $('#loader').classList.remove('done');
 READY = (async function init() {
