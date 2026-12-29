@@ -6,6 +6,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { openTour, TOURS, srcOf } from './tour.js?v=77';
+import { wczytajOtoczenie } from './otoczenie.js?v=3';
 
 /* =====================================================================
    USTAWIENIA
@@ -522,19 +523,36 @@ const A_C = [BX - 7, 0, 67.97];   // środek budynku A w świecie (x≈0 + offse
 
 function goEstate() {
   S.mode = 'estate'; S.floor = null; S.unit = null; setMode('estate');
-  showShellFloor(null); setEstateClip(null); setBldDouble(false); setPlinth(null); setStudio(false);
+  showShellFloor(null); setEstateClip(null); setBldDouble(false); setPlinth(null); setStudio(false); trybOtoczenia();
   $('#panel').innerHTML = ''; history.replaceState(null, '', location.pathname);
   controls.autoRotate = false; fly = null;
   crumbs(); refresh(); updateLabels(true); placePhotoLabels();
+}
+/* ---------- prawdziwe otoczenie w widoku całego budynku (otoczenie.js); gdy się nie wczyta, zostaje dawna mgiełka ---------- */
+let OT = null;
+const zOtoczeniem = () => !!OT && S.mode === 'bld' && S.floor == null;
+function trybOtoczenia() {
+  const on = zOtoczeniem(), rad = THREE.MathUtils.degToRad;
+  (on ? OT.scene : scene).add(overlayGroup);
+  controls.enablePan = !on; controls.maxDistance = on ? 82 : 900; if (on) controls.minDistance = 48;
+  controls.minPolarAngle = on ? rad(79) : 0; controls.maxPolarAngle = on ? rad(88) : Math.PI * .49;   // panorama jest zrobiona z wysokości ok. 10 m
+  if (S.mode !== 'unit') offTarget = on && innerWidth > 900 ? -110 : 0;   // budynek w wolnym polu obok listy mieszkań
+  const pion = innerWidth < innerHeight; camera.fov = on && pion ? 64 : 42; camera.near = on ? (pion ? 12 : 16) : .5; camera.updateProjectionMatrix();   // near: latarnie i drzewa tuż przed kamerą są pomijane
 }
 function goBuilding(floor) {
   S.mode = 'bld'; S.floor = floor; S.unit = null; setMode('bld'); setPlinth(null); setStudio(false);
   setHover(null);
   if (floor == null) {
     showShellFloor(null); setEstateClip(null); setBldDouble(false);
-    controls.minDistance = 12;
-    flyTo([66, 34, 118], [0, 6.5, 68], 1500, () => { if (S.mode === 'bld' && S.floor == null) controls.autoRotate = true; });
+    trybOtoczenia();
+    if (OT) {   // krótki najazd już wewnątrz otoczenia
+      fly = null; camera.position.set(72, 17, 98); controls.target.set(0, 5.5, 68); controls.update(); OT.sas(true);
+      canvas.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+      flyTo([62, 16.5, 113], [0, 5.5, 68], 1600, () => { if (zOtoczeniem()) controls.autoRotate = true; });
+    } else { controls.minDistance = 12;
+    flyTo([66, 34, 118], [0, 6.5, 68], 1500, () => { if (S.mode === 'bld' && S.floor == null) controls.autoRotate = true; }); }
   } else {
+    trybOtoczenia(); controls.minDistance = 12;
     showShellFloor(floor); setEstateClip(floor * FH); setBldDouble(false);
     flyTo([44, floor * FH + 36, 100], [-0.5, floor * FH, 67.9], 1400);
   }
@@ -548,7 +566,7 @@ function unitCenter(u) {
 function openUnit(id, keepView, no360) {
   const u = byId[id]; if (!u) return;
   S.mode = 'unit'; S.unit = u; S.floor = u.floor; setMode('unit');
-  setHover(null);
+  setHover(null); trybOtoczenia();
   showShellFloor(u.floor, u); setEstateClip(0); setBldDouble(false); setPlinth(u); setStudio(true, u);
   const c = unitCenter(u), b = u.bounds, size = Math.max(b[2] - b[0], b[3] - b[1]);
   S.view = 'persp';
@@ -794,9 +812,9 @@ function updateLabels(rebuild) {
 const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2();
 const bboxes = BLDG.map(b => { const m = new THREE.Mesh(new THREE.BoxGeometry(BW + 4, BH, BL), new THREE.MeshBasicMaterial({ visible: false })); m.position.set(b.c[0], BH / 2, b.c[1]); m.userData.b = b; scene.add(m); return m; });
 let down = null, lastMove = 0;
-canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; });
-canvas.addEventListener('pointermove', e => {
-  const t = performance.now(); if (t - lastMove < 40) return; lastMove = t;
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; wskaz(e); });
+canvas.addEventListener('pointermove', e => { const t = performance.now(); if (t - lastMove < 40) return; lastMove = t; wskaz(e); });
+function wskaz(e) {
   mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(mouse, camera);
   $('#tip').style.left = Math.min(e.clientX + 16, innerWidth - 220) + 'px'; $('#tip').style.top = (e.clientY + 16) + 'px';
@@ -807,13 +825,13 @@ canvas.addEventListener('pointermove', e => {
     const hit = ray.intersectObjects(bboxes, false)[0];
     S.hoverB = hit ? hit.object.userData.b : null; canvas.style.cursor = S.hoverB ? 'pointer' : '';
   }
-});
+}
 canvas.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   if (S.mode === 'bld' && S.hover) openUnit(S.hover);
   else if (S.mode === 'estate' && S.hoverB && S.hoverB.active) goBuilding(null);
 });
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); trybOtoczenia(); });
 $('#backEstate').onclick = () => goEstate();
 addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#lightbox').classList.contains('on')) $('#lightbox').classList.remove('on'); else if (S.mode === 'unit') goBuilding(S.floor); else if (S.mode === 'bld') (S.floor == null ? goEstate() : goBuilding(null)); } });
 
@@ -914,15 +932,16 @@ getJSON('data/units.json?v=6').then(buildPhotoLabels);
 const [startHash, startView, startPoint] = decodeURIComponent(location.hash.slice(1)).split('/');
 if (startHash) $('#loader').classList.remove('done');
 READY = (async function init() {
-  UNITS = await loadAll(); UNITS.forEach(u => byId[u.id] = u);
+  const otP = wczytajOtoczenie(renderer, camera, envTex, matchMedia('(pointer: coarse)').matches || innerWidth < 900).catch(e => (console.warn('otoczenie', e), null));   // równolegle z modelem
+  UNITS = await loadAll(); OT = await otP; UNITS.forEach(u => byId[u.id] = u);
   buildOverlays(); buildFilters(); buildingList(); floorButtons();
   setStudio(false);
   camera.position.set(-110, 95, -120); controls.target.set(45, 0, 25);
   refresh(); isReady = true;
-  window.__app = { furn, shell, S, goBuilding, openUnit, goEstate, camera, controls, byId, scene };
+  window.__app = { get OT() { return OT; }, renderer, furn, shell, S, goBuilding, openUnit, goEstate, camera, controls, byId, scene };
   renderer.setAnimationLoop(now => {
     if (S.mode === 'estate' || document.body.classList.contains('touring')) return;   // na ekranie startowym widać zdjęcie — 3D nie musi się rysować
-    stepFly(now); applyOffset(); controls.update(); renderer.render(scene, camera); updateLabels(false);
+    stepFly(now); applyOffset(); controls.update(); if (zOtoczeniem()) OT.rysuj(); else renderer.render(scene, camera); updateLabels(false);
   });
 })();
 READY.then(() => { if (byId[startHash]) { $('#loader').classList.add('done'); openUnit(startHash); if (startView === 'spacer') startTour(byId[startHash], startPoint); } else if (startHash) $('#loader').classList.add('done'); })
