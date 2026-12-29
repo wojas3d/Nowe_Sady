@@ -223,10 +223,31 @@ function ensureWinding(pts) {   // żeby ściany miały normalne na zewnątrz
   return s > 0 ? pts : pts.slice().reverse();
 }
 
+// Obrys nakładki: z przodu i z tyłu do krawędzi balkonów, na ścianach szczytowych
+// (boki bloku) tuż przed licem elewacji — inaczej ściana zasłania kolor bocznych okien.
+const SZCZYT = [-0.5, 51.03], LICO = [-14.4, 0.4], BALKON = [-15.75, 1.85];
+function obrysNakladki(poly) {
+  const out = [], n = poly.length;
+  const add = (x, z) => { const l = out[out.length - 1]; if (!l || Math.hypot(l[0] - x, l[1] - z) > .02) out.push([x, z]); };
+  const kon = z => z < 0.5 ? 0 : z > 50.25 ? 1 : -1, bok = x => x < -13.7 ? 0 : x > -0.6 ? 1 : -1;
+  for (let i = 0; i < n; i++) {
+    const [x, z] = poly[i], k = kon(z), b = bok(x);
+    if (k < 0) add(b < 0 ? x : BALKON[b], z);
+    else if (b < 0) add(x > -6.2 && x < -6 ? -6.1 : x, SZCZYT[k]);   // granica mieszkań w osi ściany
+    else {                                                          // narożnik bloku: balkon cofnięty względem szczytu
+      const nar = [[BALKON[b], z], [LICO[b], z], [LICO[b], SZCZYT[k]]];
+      if (kon(poly[i ? i - 1 : n - 2][1]) === k) nar.reverse();   // obrys zamknięty: ostatni punkt = pierwszy
+      nar.forEach(q => add(...q));
+    }
+  }
+  const p = out[0], q = out[out.length - 1];
+  if (Math.hypot(p[0] - q[0], p[1] - q[1]) > .02) out.push([...p]); else out[out.length - 1] = [...p];
+  return out;
+}
+
 function buildOverlays() {
   UNITS.forEach(u => {
-    let pts = u.poly.map(([x, z]) => [x > -0.6 ? 1.85 : x < -13.7 ? -15.75 : x, z]);   // do balkonów
-    if (u.poly[0].join() !== u.poly[u.poly.length - 1].join()) pts.push(pts[0]);
+    let pts = obrysNakladki(u.poly);
     pts = ensureWinding(pts);
     const g = prism(pts, u.floorY + 0.02, u.floorY + FH - 0.08);
     const mat = new THREE.MeshBasicMaterial({ color: COL[u.status], transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide });
