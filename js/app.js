@@ -6,7 +6,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { openTour, TOURS, srcOf } from './tour.js?v=77';
-import { wczytajOtoczenie } from './otoczenie.js?v=3';
+import { wczytajOtoczenie } from './otoczenie.js?v=8';
 
 /* =====================================================================
    USTAWIENIA
@@ -528,16 +528,23 @@ function goEstate() {
   controls.autoRotate = false; fly = null;
   crumbs(); refresh(); updateLabels(true); placePhotoLabels();
 }
-/* ---------- prawdziwe otoczenie w widoku całego budynku (otoczenie.js); gdy się nie wczyta, zostaje dawna mgiełka ---------- */
-let OT = null;
-const zOtoczeniem = () => !!OT && S.mode === 'bld' && S.floor == null;
+/* ---------- prawdziwe otoczenie w widoku budynku i pięter (otoczenie.js); gdy się nie wczyta, zostaje dawna mgiełka ---------- */
+let OT = null, wOtoczeniu = false;   // wOtoczeniu: kamera już jest w scenie z otoczeniem
+const zOtoczeniem = () => !!OT && S.mode === 'bld';
+const POLAR = () => THREE.MathUtils.degToRad(S.floor == null && !fly ? 79 : 56);   // piętro ogląda się trochę bardziej z góry
 function trybOtoczenia() {
   const on = zOtoczeniem(), rad = THREE.MathUtils.degToRad;
-  (on ? OT.scene : scene).add(overlayGroup);
-  controls.enablePan = !on; controls.maxDistance = on ? 82 : 900; if (on) controls.minDistance = 48;
-  controls.minPolarAngle = on ? rad(79) : 0; controls.maxPolarAngle = on ? rad(88) : Math.PI * .49;   // panorama jest zrobiona z wysokości ok. 10 m
+  (on ? OT.scene : scene).add(overlayGroup, bGroup); if (!on) wOtoczeniu = false;
+  controls.enablePan = !on; controls.maxDistance = on ? 82 : 900; if (on) controls.minDistance = S.floor == null ? 48 : 34;
+  controls.minPolarAngle = on ? POLAR() : 0; controls.maxPolarAngle = on ? rad(88) : Math.PI * .49;   // panorama jest zrobiona z wysokości ok. 10 m
   if (S.mode !== 'unit') offTarget = on && innerWidth > 900 ? -110 : 0;   // budynek w wolnym polu obok listy mieszkań
   const pion = innerWidth < innerHeight; camera.fov = on && pion ? 64 : 42; camera.near = on ? (pion ? 12 : 16) : .5; camera.updateProjectionMatrix();   // near: latarnie i drzewa tuż przed kamerą są pomijane
+}
+function wejdzWOtoczenie(poz, cel, poz2) {   // z osiedla albo z mieszkania: krótki najazd już wewnątrz otoczenia; między piętrami zwykły przelot
+  if (!wOtoczeniu) { fly = null; camera.position.set(...poz); controls.target.set(...cel); controls.update(); OT.sas(true); canvas.animate([{ opacity: 0 }, { opacity: 1 }], 500); }
+  wOtoczeniu = true;
+  flyTo(poz2, cel, 1500, () => { if (!zOtoczeniem()) return; fly = null; controls.minPolarAngle = POLAR(); if (S.floor == null) controls.autoRotate = true; });
+  controls.minPolarAngle = POLAR();
 }
 function goBuilding(floor) {
   S.mode = 'bld'; S.floor = floor; S.unit = null; setMode('bld'); setPlinth(null); setStudio(false);
@@ -545,16 +552,15 @@ function goBuilding(floor) {
   if (floor == null) {
     showShellFloor(null); setEstateClip(null); setBldDouble(false);
     trybOtoczenia();
-    if (OT) {   // krótki najazd już wewnątrz otoczenia
-      fly = null; camera.position.set(72, 17, 98); controls.target.set(0, 5.5, 68); controls.update(); OT.sas(true);
-      canvas.animate([{ opacity: 0 }, { opacity: 1 }], 500);
-      flyTo([62, 16.5, 113], [0, 5.5, 68], 1600, () => { if (zOtoczeniem()) controls.autoRotate = true; });
-    } else { controls.minDistance = 12;
+    if (OT) { OT.przekroj(null); wejdzWOtoczenie([72, 17, 98], [0, 5.5, 68], [62, 16.5, 113]); }
+    else { controls.minDistance = 12;
     flyTo([66, 34, 118], [0, 6.5, 68], 1500, () => { if (S.mode === 'bld' && S.floor == null) controls.autoRotate = true; }); }
   } else {
-    trybOtoczenia(); controls.minDistance = 12;
+    trybOtoczenia();
     showShellFloor(floor); setEstateClip(floor * FH); setBldDouble(false);
-    flyTo([44, floor * FH + 36, 100], [-0.5, floor * FH, 67.9], 1400);
+    const y = floor * FH;
+    if (OT) { OT.przekroj(y); wejdzWOtoczenie([54, y + 26, 98], [0, y, 68], [46, y + 25, 106]); }
+    else { controls.minDistance = 12; flyTo([44, y + 36, 100], [-0.5, y, 67.9], 1400); }
   }
   crumbs(); refresh(); updateLabels(true);
 }
@@ -585,7 +591,7 @@ function viewPersp() { if (S.unit) openUnit(S.unit.id, true, true); }
 
 
 /* ---------- przeglądarka obrotu 360° (klatki z Blendera) ---------- */
-const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 }, 'A0.04': { n: 36, path: 'assets/360/A0.04/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.06': { n: 36, path: 'assets/360/A0.06/', R: 32, dy: .083, ogr: 8.7, c: [1.23, -51.5] }, 'A0.07': { n: 36, path: 'assets/360/A0.07/', R: 33, dy: .0907, ogr: -6.1, c: [-15.7, -52.2], og: [-19.5, 53.5] }, 'A0.01': { n: 36, path: 'assets/360/A0.01/', R: 31, dy: .0867, ogr: 8.7, c: [1.22, -.06], og: [3.5, -3.0] }, 'A0.02': { n: 36, path: 'assets/360/A0.02/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.03': { n: 36, path: 'assets/360/A0.03/', R: 24.5, dy: .08, ogr: 8.7 } };   // A0.03 = lustro klatek A0.02
+const TURN = { 'A1.05': { n: 36, path: 'assets/360/A1.05/' }, 'A1.04': { n: 36, path: 'assets/360/A1.04/' }, 'A1.02': { n: 36, path: 'assets/360/A1.02/' }, 'A1.03': { n: 36, path: 'assets/360/A1.03/' }, 'A1.08': { n: 36, path: 'assets/360/A1.08/' }, 'A1.09': { n: 36, path: 'assets/360/A1.09/' }, 'A1.01': { n: 36, path: 'assets/360/A1.01/' }, 'A1.10': { n: 36, path: 'assets/360/A1.10/' }, 'A1.07': { n: 36, path: 'assets/360/A1.07/' }, 'A1.06': { n: 36, path: 'assets/360/A1.06/', R: 23.5 }, 'A1.11': { n: 36, path: 'assets/360/A1.11/', R: 21.5, dy: .1267 }, 'A0.04': { n: 36, path: 'assets/360/A0.04/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.06': { n: 36, path: 'assets/360/A0.06/', R: 32, dy: .083, ogr: 8.7, c: [1.23, -51.5] }, 'A0.07': { n: 36, path: 'assets/360/A0.07/', R: 33, dy: .0907, ogr: -6.1, c: [-15.7, -52.2], og: [-19.5, 53.5] }, 'A0.01': { n: 36, path: 'assets/360/A0.01/', R: 31, dy: .0867, ogr: 8.7, c: [1.22, -.06], og: [3.5, -3.0] }, 'A0.02': { n: 36, path: 'assets/360/A0.02/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.03': { n: 36, path: 'assets/360/A0.03/', R: 24.5, dy: .08, ogr: 8.7 }, 'A0.05': { n: 36, path: 'assets/360/A0.05/', R: 24.5, dy: .08, ogr: 8.7 } };   // A0.03 = lustro klatek A0.02
 const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true };
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
