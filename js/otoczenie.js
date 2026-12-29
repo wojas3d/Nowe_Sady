@@ -8,7 +8,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const KAT = 'assets/otoczenie/', J = u => fetch(u + '?v=1').then(r => { if (!r.ok) throw new Error(r.status + ' ' + u); return r.json(); });
 export async function wczytajOtoczenie(renderer, camera, envTex, maly) {
-let ROOT;
+let ROOT; const gora = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e3);   // przekroj bloku A na wybranym pietrze
 const TRAWA = new THREE.Color(1.1, .7, .95);
 const scene = new THREE.Scene(); scene.environment = envTex;
 scene.add(new THREE.HemisphereLight(0xdfeaf5, 0xa8a290, 1.7));
@@ -181,8 +181,11 @@ async function osiedle() {
   const zach = new THREE.Plane(new THREE.Vector3(1, 0, 0), 27);   // trawnik zastepczy na dzialkach odciety: tam jest prawdziwy widok
   wezel('PLAN_Trawniki').traverse(o => { if (o.isMesh) { o.castShadow = false; o.material = o.material.clone(); o.material.clippingPlanes = [zach]; } });
   const kopia = (n, planes) => { const c = wezel(n).clone(); c.traverse(o => { if (o.isMesh) { o.material = [].concat(o.material).map(m => { const q = m.clone(); q.clippingPlanes = planes; q.clipShadows = true; return q; }); if (o.material.length === 1) o.material = o.material[0]; } }); return c; };
-  const V = (x, z, c) => new THREE.Plane(new THREE.Vector3(x, 0, z), c), gA = kopia('Bloki_I_II', [V(0, 1, -34)]);
+  const V = (x, z, c) => new THREE.Plane(new THREE.Vector3(x, 0, z), c), gA = kopia('Bloki_I_II', [V(0, 1, -34), gora]);
   scene.add(gA);
+  // zwir i trawa makiety leza pod budynkiem wyzej niz podloga parteru: przykrywa je podloga w kolorze stropow
+  const podl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[-7.15, -25.45], [7.15, -25.45], [7.15, -3.3], [6.3, -3.3], [6.3, 3.5], [7.15, 3.5], [7.15, 25.45], [-7.15, 25.45]].map(q => new THREE.Vector2(...q)))).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc9a77c, roughness: .8, envMapIntensity: .45 })); podl.position.set(0, .15, 68); podl.receiveShadow = true; podl.name = 'podloga'; scene.add(podl);
+  wezel('PLAN_Klatki')?.traverse(o => { if (o.isMesh && /^Klatka_I_/.test(o.name)) { o.material = o.material.clone(); o.material.clippingPlanes = [gora]; o.material.clipShadows = true; } });
   [['Bloki_I_II', V(0, -1, 34), 0, 0], ['Bloki_III_IV', V(-1, 0, 76), 50.5, -11.8], ['Bloki_III_IV', V(1, 0, -76), 101, -21]].forEach(([n, p, x, z]) => { const g = kopia(n, [p]); scene.add(g); sasiedzi.push({ g, a: Math.atan2(x - A.x, z - A.z), k: 1 }); });
   wezel('Bloki_I_II').removeFromParent(); wezel('Bloki_III_IV').removeFromParent(); scene.add(root);
   wezel('PLAN_Wiaty').removeFromParent(); smietnik(43.2, 56.1, -40.3, -34.9); smietnik(83.7, 88.85, -22, -17.1);
@@ -229,5 +232,5 @@ function sas(raz) {
 }
 const domki = swiat.children.filter(g => g.userData.dom);
 sun.shadow.needsUpdate = true; sas(true);
-return { scene, sas, rysuj() { sas(false); const e = renderer.toneMappingExposure; renderer.toneMappingExposure = .95; efekt.rysuj(); renderer.toneMappingExposure = e; } };
+return { scene, sas, przekroj(y) { gora.constant = y == null ? 1e3 : y + .02; sun.shadow.needsUpdate = true; }, rysuj() { sas(false); const e = renderer.toneMappingExposure; renderer.toneMappingExposure = .95; efekt.rysuj(); renderer.toneMappingExposure = e; } };
 }
