@@ -572,7 +572,7 @@ const TV = { u: null, frames: [], i: 0, timer: null, loaded: false, play: true }
 function tvShow(i) {
   TV.i = ((Math.round(i) % 36) + 36) % 36;
   const f = TV.frames[TV.i]; if (f && f.complete) $('#tvImg').src = f.src;
-  tvLabels();
+  tzTransform(); tvLabels();
 }
 
 /* opisy pomieszczeń na klatkach 360: rzut punktów 3D przez tę samą kamerę, którą renderowano klatki w Blenderze */
@@ -586,9 +586,7 @@ function tvProject(az, x, ly, z) {
   const p = [x - loc[0], -ly - loc[1], z - loc[2]], d = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const zc = d(p, f); return [.5 + TCAM.fx * d(p, r) / zc, .5 - TCAM.fx * TCAM.asp * d(p, up) / zc - (TCAM.dy || 0)];
 }
-function tvLabels() {
-  const box = $('#tvLabels'); if (!box) return;
-  const u = TV.u;
+function tvCam(u) {   // ustawia TCAM jak kamera w turn.py dla danego mieszkania
   if (u) TCAM.R = TURN[srcOf(u.id)]?.R || 15.5, TCAM.dy = TURN[srcOf(u.id)]?.dy || 0;   // duze mieszkania: kamera dalej (jak w turn.py)
   if (u) {   // cel kamery Blendera = środek bryły mieszkania (jak w turn.py)
     const b = u.bounds, e = .17, X0 = b[0] - e, X1 = b[2] + e + (b[2] > -.5 ? .3 : 0);
@@ -596,6 +594,11 @@ function tvLabels() {
     const c = TURN[srcOf(u.id)]?.c;                                                            // duzy ogrod w ksztalcie L: wlasny cel kamery
     TCAM.t = c ? [c[0], c[1], .5] : [ogr ? (X0 + ogr) / 2 : (X0 + X1) / 2 + .6, ((b[1] - e) + (b[3] + e)) / 2, .5];
   }
+}
+function tvLabels() {
+  const box = $('#tvLabels'); if (!box) return;
+  const u = TV.u;
+  tvCam(u);
   if (!u || !S.labels || !$('#tview').classList.contains('on')) { box.style.display = 'none'; return; }
   if (!box.dataset.unit || box.dataset.unit !== u.id) {
     box.innerHTML = ''; box.dataset.unit = u.id;
@@ -623,7 +626,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=17'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=18'; TV.frames.push(im);
   }
   TV.i = 9;
 }
@@ -636,18 +639,31 @@ function hideTurn() {
    Jeden palec / mysz: obrot (poziomo); przy powiekszeniu ruch w pionie przesuwa obraz. */
 const TZ = { z: 1, x: 0, y: 0 };
 const tzDefault = () => innerWidth < 900 ? 1.8 : 1;
+/* parter z ogrodkiem: srodek klatki to srodek ogrodu - przy powiekszeniu przesuwamy obraz tak, zeby obrot szedl wokol mieszkania */
+function tzShift(z) {
+  const u = TV.u, im = $('#tvImg');
+  if (!u || !TURN[srcOf(u.id)]?.ogr) return [0, 0];
+  const w = Math.max(0, Math.min(1, (z - 1) / .8));          // przy calym widoku (1x) bez przesuniecia, od 1.8x mieszkanie w srodku
+  tvCam(u);
+  const b = u.bounds, [a, c] = tvProject(TV.i * 10 * Math.PI / 180, (b[0] + b[2]) / 2, -(b[1] + b[3]) / 2, .7);
+  return [(.5 - a) * im.offsetWidth * z * w, (.5 - c) * im.offsetHeight * z * w];
+}
+function tzTransform() {
+  const [sx, sy] = tzShift(TZ.z); $('#tvImg').style.transform = `translate(${TZ.x + sx}px,${TZ.y + sy}px) scale(${TZ.z})`;
+}
 function tzApply() {
-  const im = $('#tvImg'); im.style.transform = `translate(${TZ.x}px,${TZ.y}px) scale(${TZ.z})`;
+  tzTransform();
   const st = $('#tvStage').getBoundingClientRect(); const lim = Math.max(st.width, st.height) * TZ.z * .55;
   TZ.x = Math.max(-lim, Math.min(lim, TZ.x)); TZ.y = Math.max(-lim, Math.min(lim, TZ.y));
-  im.style.transform = `translate(${TZ.x}px,${TZ.y}px) scale(${TZ.z})`;
+  tzTransform();
   tvLabels();
 }
 function tzReset() { TZ.z = tzDefault(); TZ.x = 0; TZ.y = 0; tzApply(); }
 function tzAbout(qx, qy, z2) {            // zmiana powiekszenia wokol punktu ekranu (qx, qy)
   z2 = Math.max(Math.min(z2, 5), Math.min(1, tzDefault()));
   const rc = $('#tvImg').getBoundingClientRect(), cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2, k = 1 - z2 / TZ.z;
-  TZ.x += (qx - cx) * k; TZ.y += (qy - cy) * k; TZ.z = z2; tzApply();
+  const [ax, ay] = tzShift(TZ.z), [bx, by] = tzShift(z2);
+  TZ.x += (qx - cx) * k - (bx - ax); TZ.y += (qy - cy) * k - (by - ay); TZ.z = z2; tzApply();
 }
 (() => {
   const st = $('#tvStage'), ptrs = new Map();
@@ -664,7 +680,8 @@ function tzAbout(qx, qy, z2) {            // zmiana powiekszenia wokol punktu ek
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (g && ptrs.size >= 2) {
       const m = mid(), z2 = Math.max(Math.min(g.z * m.d / g.d, 5), Math.min(1, tzDefault())), k = 1 - z2 / g.z;
-      TZ.z = z2; TZ.x = g.x + (g.mx - g.cx) * k + (m.x - g.mx); TZ.y = g.y + (g.my - g.cy) * k + (m.y - g.my); tzApply();
+      const [ax, ay] = tzShift(g.z), [bx, by] = tzShift(z2);
+      TZ.z = z2; TZ.x = g.x + (g.mx - g.cx) * k + (m.x - g.mx) - (bx - ax); TZ.y = g.y + (g.my - g.cy) * k + (m.y - g.my) - (by - ay); tzApply();
     } else if (rot) {
       const dx = e.clientX - rot.x, dy = e.clientY - rot.y;
       if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
