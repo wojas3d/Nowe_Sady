@@ -108,8 +108,10 @@ async function retry(fn, tries = 3) {
   }
 }
 const getJSON = url => retry(() => fetch(url).then(r => { if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); }));
+const ESTATE_B = 12897720;   // assets/estate.glb w bajtach
 const load = url => retry(() => new Promise((res, rej) => gltf.load(url, res, e => {
-  if (url.includes('estate') && e.total) $('#loadPct').textContent = Math.round(e.loaded / e.total * 100) + '%';
+  // GitHub wysyła plik spakowany: e.total to rozmiar po kompresji, e.loaded — po rozpakowaniu; stąd stały rozmiar pliku
+  if (url.includes('estate')) $('#loadPct').textContent = Math.min(100, Math.round(e.loaded / Math.max(e.total, ESTATE_B) * 100)) + '%';
 }, rej)));
 
 const estateMats = new Set();
