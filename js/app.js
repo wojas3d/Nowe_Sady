@@ -6,7 +6,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { openTour, TOURS, srcOf } from './tour.js?v=77';
-import { wczytajOtoczenie } from './otoczenie.js?v=8';
+import { wczytajOtoczenie } from './otoczenie.js?v=9';
 
 /* =====================================================================
    USTAWIENIA

@@ -186,7 +186,7 @@ async function osiedle() {
   // zwir i trawa makiety leza pod budynkiem wyzej niz podloga parteru: przykrywa je podloga w kolorze stropow
   const podl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[-7.15, -25.45], [7.15, -25.45], [7.15, -3.3], [6.3, -3.3], [6.3, 3.5], [7.15, 3.5], [7.15, 25.45], [-7.15, 25.45]].map(q => new THREE.Vector2(...q)))).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc9a77c, roughness: .8, envMapIntensity: .45 })); podl.position.set(0, .15, 68); podl.receiveShadow = true; podl.name = 'podloga'; scene.add(podl);
   wezel('PLAN_Klatki')?.traverse(o => { if (o.isMesh && /^Klatka_I_/.test(o.name)) { o.material = o.material.clone(); o.material.clippingPlanes = [gora]; o.material.clipShadows = true; } });
-  [['Bloki_I_II', V(0, -1, 34), 0, 0], ['Bloki_III_IV', V(-1, 0, 76), 50.5, -11.8], ['Bloki_III_IV', V(1, 0, -76), 101, -21]].forEach(([n, p, x, z]) => { const g = kopia(n, [p]); scene.add(g); sasiedzi.push({ g, a: Math.atan2(x - A.x, z - A.z), k: 1 }); });
+  [['Bloki_I_II', V(0, -1, 34), 0, 0], ['Bloki_III_IV', V(-1, 0, 76), 50.5, -11.8], ['Bloki_III_IV', V(1, 0, -76), 101, -21]].forEach(([n, p, x, z]) => { const g = kopia(n, [p]); scene.add(g); sasiedzi.push({ g, x, z, box: new THREE.Box3(new THREE.Vector3(x - 8.8, 0, z - 25.7), new THREE.Vector3(x + 8.8, 16.2, z + 25.7)), k: 1 }); });
   wezel('Bloki_I_II').removeFromParent(); wezel('Bloki_III_IV').removeFromParent(); scene.add(root);
   wezel('PLAN_Wiaty').removeFromParent(); smietnik(43.2, 56.1, -40.3, -34.9); smietnik(83.7, 88.85, -22, -17.1);
   ROOT = root;
@@ -221,16 +221,31 @@ function smietnik(x0, x1, y0, y1) {
 
 await Promise.all([otoczenie(), osiedle(), las()]);
 ROOT.getObjectByName('L_PLAN_Trawniki').traverse(o => { if (o.isMesh) { const { map, normalMap, normalScale, roughnessMap } = o.material; Object.assign(trawnik.material, { map, normalMap, normalScale, roughnessMap, needsUpdate: true }); } });
+// Sasiedni blok znika tylko wtedy, gdy kamera w niego wchodzi (albo przecina go bliska plaszczyzna obrazu)
+// lub gdy zaslania wiecej niz ZASL bloku A. Gdy juz jest schowany, progi sa troche wieksze, zeby nie migal na granicy.
+const ZASL = .12, pr = new THREE.Ray(), pt = new THREE.Vector3(), kol = new THREE.Box3(), CELE = [];
+for (const x of [-7, 0, 7]) for (const z of [-25, -12, 0, 12, 25]) for (const y of [2, 13]) CELE.push(new THREE.Vector3(A.x + x, y, A.z + z));
+function przecina(box, q) {   // odcinek kamera -> q
+  const dl = q.distanceTo(camera.position); pr.origin.copy(camera.position); pr.direction.copy(q).sub(camera.position).divideScalar(dl);
+  return pr.intersectBox(box, pt) !== null && pt.distanceTo(camera.position) < dl;
+}
+function koliduje(s) {
+  const schowany = s.cel === 0, q = new THREE.Vector3(); kol.copy(s.box).expandByScalar(schowany ? 2 : 1);
+  let jest = kol.containsPoint(camera.position);
+  for (let i = -4; i <= 4 && !jest; i++) for (let j = -2; j <= 2 && !jest; j++) jest = przecina(kol, q.set(i / 4, j / 2, -1).unproject(camera));
+  if (!jest) jest = CELE.filter(c => przecina(s.box, c)).length / CELE.length > (schowany ? ZASL * .7 : ZASL);
+  s.cel = jest ? 0 : 1; return jest;
+}
 function sas(raz) {
   const kx = camera.position.x - A.x, kz = camera.position.z - A.z, kl = Math.hypot(kx, kz); for (const g of domki) g.visible = ((g.userData.dom[0] - A.x) * kx + (g.userData.dom[2] - A.z) * kz) / kl < 30;
-  const a = Math.atan2(camera.position.x - A.x, camera.position.z - A.z);
+  camera.updateMatrixWorld();
   for (const s of sasiedzi) {
-    const d = Math.abs(((a - s.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 180 / Math.PI, cel = d > 62 ? 1 : 0; if (s.k !== cel) sun.shadow.needsUpdate = true;
+    const cel = koliduje(s) ? 0 : 1; if (s.k !== cel) sun.shadow.needsUpdate = true;
     s.k = raz ? cel : s.k + Math.sign(cel - s.k) * Math.min(.04, Math.abs(cel - s.k)); s.g.visible = s.k > 0;
     s.g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { m.userData.op ??= m.opacity; m.userData.tr ??= m.transparent; const tr = m.userData.tr || s.k < 1; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = m.userData.op * s.k; } });
   }
 }
 const domki = swiat.children.filter(g => g.userData.dom);
 sun.shadow.needsUpdate = true; sas(true);
-return { scene, sas, przekroj(y) { gora.constant = y == null ? 1e3 : y + .02; sun.shadow.needsUpdate = true; }, rysuj() { sas(false); const e = renderer.toneMappingExposure; renderer.toneMappingExposure = .95; efekt.rysuj(); renderer.toneMappingExposure = e; } };
+return { scene, sas, sasiedzi, przekroj(y) { gora.constant = y == null ? 1e3 : y + .02; sun.shadow.needsUpdate = true; }, rysuj() { sas(false); const e = renderer.toneMappingExposure; renderer.toneMappingExposure = .95; efekt.rysuj(); renderer.toneMappingExposure = e; } };
 }
