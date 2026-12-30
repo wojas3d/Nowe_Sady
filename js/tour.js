@@ -6,7 +6,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 
-const VER = 77;
+const VER = 78;
 export const TOURS = { 'A0.07': 'data/tour_A0.07.json', 'A1.05': 'data/tour_A1.05.json', 'A1.04': 'data/tour_A1.04.json', 'A1.02': 'data/tour_A1.02.json', 'A1.03': 'data/tour_A1.03.json', 'A1.08': 'data/tour_A1.08.json', 'A1.09': 'data/tour_A1.09.json', 'A1.01': 'data/tour_A1.01.json', 'A1.10': 'data/tour_A1.10.json', 'A1.07': 'data/tour_A1.07.json', 'A1.06': 'data/tour_A1.06.json', 'A1.11': 'data/tour_A1.11.json', 'A0.04': 'data/tour_A0.04.json', 'A0.06': 'data/tour_A0.06.json' };
 // mieszkania o takim samym ukladzie korzystaja z obrotu i spaceru wzorca (roznica wymiarow <= 10 cm)
 export const SRC = { 'A2.04': 'A1.04', 'A3.04': 'A1.04', 'A4.04': 'A1.04',
