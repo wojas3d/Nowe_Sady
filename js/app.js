@@ -862,7 +862,7 @@ canvas.addEventListener('pointerup', e => {
 });
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); trybOtoczenia(); });
 $('#backEstate').onclick = () => goEstate();
-addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#lightbox').classList.contains('on')) $('#lightbox').classList.remove('on'); else if (S.mode === 'unit') goBuilding(S.floor); else if (S.mode === 'bld') (S.floor == null ? goEstate() : goBuilding(null)); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#all').classList.contains('on')) return $('#all').classList.remove('on'); if ($('#lightbox').classList.contains('on')) $('#lightbox').classList.remove('on'); else if (S.mode === 'unit') goBuilding(S.floor); else if (S.mode === 'bld') (S.floor == null ? goEstate() : goBuilding(null)); } });
 
 /* =====================================================================
    EKRAN STARTOWY — zdjęcie osiedla z obrysami budynków
@@ -942,6 +942,40 @@ async function enterBuilding() {
   goBuilding(null);
 }
 $('#goA').onclick = enterBuilding;
+
+/* ---------- lista wszystkich mieszkań (telefon: przycisk w widoku budynku, gdzie boczna lista jest schowana) ---------- */
+const AF = { rooms: 0, free: false };
+async function showAll() {
+  $('#all').classList.add('on');
+  let U = UNITS;
+  if (!U || !U.length) { $('#allList').innerHTML = '<p>Wczytywanie…</p>'; U = await getJSON('data/units.json?v=7'); }
+  const chips = $('#allChips'); chips.innerHTML = '';
+  const chip = (t, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (on ? ' on' : ''); b.textContent = t; b.onclick = () => { fn(); showAll(); }; chips.appendChild(b); };
+  [[0, 'Wszystkie'], [2, '2 pok.'], [3, '3 pok.'], [4, '4 pok.']].forEach(([v, t]) => chip(t, AF.rooms === v, () => AF.rooms = v));
+  chip('Tylko dostępne', AF.free, () => AF.free = !AF.free);
+  const list = $('#allList'); list.innerHTML = '';
+  let last = -1;
+  [...U].sort((a, b) => a.floor - b.floor || a.id.localeCompare(b.id))
+    .filter(u => (!AF.rooms || u.rooms === AF.rooms) && (!AF.free || u.status === 'available')).forEach(u => {
+      if (u.floor !== last) { last = u.floor; const g = document.createElement('div'); g.className = 'grp'; g.textContent = u.floor ? `Piętro ${u.floor}` : 'Parter'; list.appendChild(g); }
+      const d = document.createElement('button'); d.type = 'button'; d.className = 'item';
+      const cena = u.status === 'sold' ? 'sprzedane' : u.status === 'reserved' ? 'rezerwacja' : u.price ? (u.price / 1000) + ' tys.' : '—';
+      d.innerHTML = `<i style="background:#${COL[u.status].toString(16).padStart(6, '0')}"></i><b>${u.id}</b><small>${u.rooms} pok. · ${u.area.toFixed(1)} m²</small><span class="pr">${cena}</span>`;
+      d.onclick = () => pickUnit(u.id);
+      list.appendChild(d);
+    });
+  if (!list.children.length) list.innerHTML = '<p>Brak mieszkań dla wybranych filtrów.</p>';
+}
+const hideAll = () => $('#all').classList.remove('on');
+async function pickUnit(id) {
+  hideAll();
+  if (!isReady) { $('#loader').classList.remove('done'); await READY; }
+  $('#loader').classList.add('done');
+  openUnit(id);
+}
+$('#allBtn').onclick = () => showAll();
+$('#allClose').onclick = hideAll;
+$('#all').onclick = e => { if (e.target.id === 'all') hideAll(); };
 document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => {
   const v = b.dataset.v;
   if (v === 'persp') { hideTurn(); viewPersp(); }

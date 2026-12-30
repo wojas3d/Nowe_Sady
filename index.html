@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Osiedle Nowe Sady — wybierz mieszkanie | DK DOM</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/style.css?v=31">
 <script type="importmap">
 { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -42,6 +42,14 @@
 
 <button id="backEstate" type="button">← Osiedle</button>
 <div id="floors"></div>
+<button id="allBtn" type="button">☰ Lista mieszkań</button>
+<div id="all" role="dialog" aria-modal="true" aria-labelledby="allTitle">
+  <div class="box">
+    <header><h3 id="allTitle">Wszystkie mieszkania</h3><button id="allClose" type="button" aria-label="Zamknij">×</button></header>
+    <div class="chips" id="allChips"></div>
+    <div id="allList"></div>
+  </div>
+</div>
 <div id="legend">
   <span><i style="background:var(--ok)"></i>dostępne</span>
   <span><i style="background:var(--res)"></i>zarezerwowane</span>
@@ -91,6 +99,6 @@
 <div id="lightbox"><img alt=""><button id="lbClose">×</button></div>
 <div id="loader" class="done"><div><b>Ładowanie modelu budynku…</b><span id="loadPct">0%</span></div></div>
 
-<script type="module" src="js/app.js?v=163"></script>
+<script type="module" src="js/app.js?v=164"></script>
 </body>
 </html>
