@@ -5,7 +5,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { openTour, TOURS, srcOf } from './tour.js?v=80';
+import { openTour, TOURS, srcOf } from './tour.js?v=81';
 import { wczytajOtoczenie } from './otoczenie.js?v=9';
 
 /* =====================================================================
@@ -673,7 +673,7 @@ function showTurn(u) {
       if (k === 9 || ok === 1) tvShow(TV.i);
       if (ok === t.n) tvLabels();
       if (ok === t.n) { TV.loaded = true; $('#tvLoad').style.display = 'none'; } };
-    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=19'; TV.frames.push(im);
+    im.src = t.path + String(k).padStart(2, '0') + '.webp?v=20'; TV.frames.push(im);
   }
   TV.i = 9;
 }
