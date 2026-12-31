@@ -148,7 +148,7 @@ async function loadAll() {
   const ogrP = load('assets/ogrodki_A.glb?v=5').catch(e => (console.warn('ogrodki_A.glb', e), null));   // równolegle z resztą
   const [est, sh, fu, units, caps] = await Promise.all([
     load('assets/estate.glb'), load('assets/b1_shell.glb?v=5'), load('assets/b1_furn.glb?v=2'),
-    getJSON('data/units.json?v=7'),
+    getJSON('data/units.json?v=8'),
     getJSON('data/caps.json?v=4'),
   ]);
   CAPS = caps;
@@ -794,6 +794,7 @@ function renderPanel(u) {
     <div class="card" id="pCard"><img src="${u.pdf_card}" alt="Karta lokalu ${u.id}"><span>🔍 Powiększ kartę lokalu</span></div>
     <div class="cta">
       <a class="p" href="mailto:biuro@dkdom.eu?subject=${encodeURIComponent('Nowe Sady – mieszkanie ' + u.id)}&body=${encodeURIComponent('Dzień dobry, jestem zainteresowany/a mieszkaniem ' + u.id + ' (Budynek A, Osiedle Nowe Sady). Proszę o kontakt.')}">Zapytaj o to mieszkanie</a>
+      <a class="s" href="tel:+48537276501">Zadzwoń: 537 276 501</a>
       <a class="s" href="tel:+48503054554">Zadzwoń: 503 054 554</a>
     </div>
     <div class="nav"><button id="pPrev">‹ ${prev.id}</button><button id="pFloor">Całe piętro</button><button id="pNext">${next.id} ›</button></div>
@@ -948,7 +949,7 @@ const AF = { rooms: 0, free: false };
 async function showAll() {
   $('#all').classList.add('on');
   let U = UNITS;
-  if (!U || !U.length) { $('#allList').innerHTML = '<p>Wczytywanie…</p>'; U = await getJSON('data/units.json?v=7'); }
+  if (!U || !U.length) { $('#allList').innerHTML = '<p>Wczytywanie…</p>'; U = await getJSON('data/units.json?v=8'); }
   const chips = $('#allChips'); chips.innerHTML = '';
   const chip = (t, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (on ? ' on' : ''); b.textContent = t; b.onclick = () => { fn(); showAll(); }; chips.appendChild(b); };
   [[0, 'Wszystkie'], [2, '2 pok.'], [3, '3 pok.'], [4, '4 pok.']].forEach(([v, t]) => chip(t, AF.rooms === v, () => AF.rooms = v));
@@ -991,7 +992,7 @@ document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => {
    START
    ===================================================================== */
 setMode('estate'); crumbs();
-getJSON('data/units.json?v=7').then(buildPhotoLabels);
+getJSON('data/units.json?v=8').then(buildPhotoLabels);
 const [startHash, startView, startPoint] = decodeURIComponent(location.hash.slice(1)).split('/');
 if (startHash) $('#loader').classList.remove('done');
 READY = (async function init() {
