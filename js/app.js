@@ -6,7 +6,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { openTour, TOURS, srcOf } from './tour.js?v=84';
-import { wczytajOtoczenie } from './otoczenie.js?v=10';
+import { wczytajOtoczenie } from './otoczenie.js?v=11';
 
 /* =====================================================================
    USTAWIENIA
@@ -297,7 +297,7 @@ function refresh() {
     const o = overlays[u.id]; const ok = passes(u);
     const showFloor = S.floor == null || S.floor === u.floor;
     o.mesh.visible = S.mode !== 'estate' && S.mode !== 'unit' && showFloor;
-    o.mat.opacity = ok ? (S.hover === u.id ? .85 : (S.floor == null ? .5 : .32)) : .06;
+    o.mat.opacity = ok ? (S.hover === u.id ? .85 : (S.floor == null ? .3 : .32)) : .06;
     o.mat.color.setHex(ok ? COL[u.status] : 0x9aa5a0);
     o.edges.visible = ok;
   });
@@ -320,7 +320,7 @@ function refresh() {
 function setHover(id) {
   if (S.hover === id) return;
   S.hover = id;
-  UNITS.forEach(u => { const o = overlays[u.id]; if (passes(u)) o.mat.opacity = id === u.id ? .85 : (S.floor == null ? .5 : .32); });
+  UNITS.forEach(u => { const o = overlays[u.id]; if (passes(u)) o.mat.opacity = id === u.id ? .85 : (S.floor == null ? .3 : .32); });
   document.querySelectorAll('.item').forEach(i => i.classList.toggle('hover', i.dataset.id === id));
   const tip = $('#tip');
   if (!id) { tip.style.display = 'none'; canvas.style.cursor = ''; return; }

@@ -19,7 +19,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(maly ? 2048 : 4096, maly ? 2048 : 
 Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 1, far: 420 });
 // brzeg lasu w ukladzie makiety (x, y): od dzialek, wzdluz ogrodkow bloku B, za parkingami C i D
 const kr = new THREE.CatmullRomCurve3([[-118, -430], [-140, -385], [-152, -345], [-166, -310], [-177, -262], [-181, -200], [-180, -130], [-185, -70], [-184, -32], [-174, -11], [-155, -1], [-115, 4], [-86, 7], [-64, 8], [-48, 15], [-39, 29], [-28, 42], [-14, 45], [8, 46], [24, 53], [38, 68], [52, 80], [75, 89], [108, 92], [128, 104], [146, 128]].map(([x, y]) => new THREE.Vector3(x, 0, -y)), false, 'centripetal'); kr.arcLengthDivisions = 600;
-const swiat = new THREE.Group(); scene.add(swiat); const PAR = new URLSearchParams(location.search);
+const swiat = new THREE.Group(); scene.add(swiat);
 /* ---------- osiedle ---------- */
 const sasiedzi = [];                                  // bloki B, C, D: chowane, gdy stoja miedzy kamera a blokiem A
 async function osiedle() {
@@ -34,7 +34,7 @@ async function osiedle() {
   wezel('PLAN_Trawniki').traverse(o => { if (o.isMesh) { o.castShadow = false; o.material = o.material.clone(); o.material.clippingPlanes = [zach]; } });
   const kopia = (n, planes) => { const c = wezel(n).clone(); c.traverse(o => { if (o.isMesh) { o.material = [].concat(o.material).map(m => { const q = m.clone(); q.clippingPlanes = planes; q.clipShadows = true; return q; }); if (o.material.length === 1) o.material = o.material[0]; } }); return c; };
   const V = (x, z, c) => new THREE.Plane(new THREE.Vector3(x, 0, z), c), gA = kopia('Bloki_I_II', [V(0, 1, -34), gora]);
-  scene.add(gA);
+  gA.name = 'blokA'; scene.add(gA);
   // zwir i trawa makiety leza pod budynkiem wyzej niz podloga parteru: przykrywa je podloga w kolorze stropow
   const podl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[-7.15, -25.45], [7.15, -25.45], [7.15, -3.3], [6.3, -3.3], [6.3, 3.5], [7.15, 3.5], [7.15, 25.45], [-7.15, 25.45]].map(q => new THREE.Vector2(...q)))).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc9a77c, roughness: .8, envMapIntensity: .45 })); podl.position.set(0, .15, 68); podl.receiveShadow = true; podl.name = 'podloga'; scene.add(podl);
   wezel('PLAN_Klatki')?.traverse(o => { if (o.isMesh && /^Klatka_I_/.test(o.name)) { o.material = o.material.clone(); o.material.clippingPlanes = [gora]; o.material.clipShadows = true; } });
@@ -181,6 +181,7 @@ function sas(raz) {
     s.g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { m.userData.op ??= m.opacity; m.userData.tr ??= m.transparent; const tr = m.userData.tr || s.k < 1; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = m.userData.op * s.k; } });
   }
 }
+try { await (await import('./makieta.js?v=6942e64a')).urealnij({ renderer, scene, ROOT, gora, maly, KAT, baza: KAT + 'mk/', sun, sasiedzi }); } catch (e) { console.warn('makieta', e); }
 sun.shadow.needsUpdate = true; sas(true); stareBloki(true); 
 return { stan, scene, sas, sasiedzi, przekroj(y) { gora.constant = y == null ? 1e3 : y + .02; sun.shadow.needsUpdate = true; }, rysuj() { sas(false); stareBloki(false); siatkaP.renderOrder = camera.position.x < -28 ? -1 : 10; const e = renderer.toneMappingExposure; renderer.toneMappingExposure = .95; renderer.render(scene, camera); renderer.toneMappingExposure = e; } };
 }
