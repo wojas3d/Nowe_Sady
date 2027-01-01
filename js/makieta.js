@@ -37,6 +37,8 @@ float olej(vec2 p){   // slady pod autami na miejscach postojowych
   float id = h21(vec2(floor(p.x / 5.), floor((p.y - 41.8) / 2.5))); a = smoothstep(.75, .1, length(g * vec2(.55, 1.)) + .35 * szum(p * 2.3)); return a * id; }
 `;
 
+const STREFA = [[-25.5,104],[-21.2,147],[6,147],[12,156],[70,154],[97,126],[97,96],[90,60],[92,44],[97,30],[92,22],[68,36],[42,54],[40,95]];   // jak strefa.json
+const DRZEWA2 = [[53, 71, 6.6], [52, 111, 6.2], [60, 114, 7.4], [68, 121, 6.8], [72, 108, 6], [66, 138, 7], [11, 127, 6.4], [13, 143, 7.2], [-2, 139, 6.6], [-14, 134, 7]];   // x, z, wysokosc
 export async function urealnij({ renderer, scene, ROOT, gora, maly, KAT, baza, sun, sasiedzi }) {
   const tl = new THREE.TextureLoader(), T = (n, srgb, rep = true) => tl.loadAsync(baza + n + '?v=9d96c4e3').then(t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maly ? 4 : 8; return t; });
   const gl = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/')), G = n => gl.loadAsync(baza + n + '?v=9d96c4e3').then(g => g.scene), J = u => fetch(u).then(r => r.json());
@@ -58,6 +60,16 @@ export async function urealnij({ renderer, scene, ROOT, gora, maly, KAT, baza, s
     dopisz(m, (nieb ? 'vec3 as = kolAsfalt(wMk.xz); diffuseColor.rgb = mix(vec3(.045, .13, .36) * (.75 + 2.2 * as.g), as, smoothstep(.60, .78, fbm(wMk.xz * 2.2) * .6 + szum(wMk.xz * 14.) * .4) * .75)' : 'diffuseColor.rgb = kolAsfalt(wMk.xz)') + ' * cienG(wMk.xz) * (1. - .45 * olej(wMk.xz));', 'mkA' + nieb); });
   mat('L_PLAN_Miejsca_postojowe', m => dopisz(m, 'vec3 as = kolAsfalt(wMk.xz); diffuseColor.rgb = mix(vec3(.62, .62, .59) * (.8 + 1.1 * as.g), as, smoothstep(.5, .74, fbm(wMk.xz * 1.7 + 3.) * .55 + szum(wMk.xz * 17.) * .45) * .85) * cienG(wMk.xz);', 'mkL'));
   for (const n of ['L_PLAN_Chodniki', 'L_PLAN_Opaski']) mat(n, m => dopisz(m, '{ vec2 p = wMk.xz; float n = fbm(p * .35), k = h21(floor(p * 5.)); diffuseColor.rgb *= mix(.72, 1.1, smoothstep(.2, .8, n)) * mix(.9, 1.07, k) * mix(vec3(1.), vec3(.9, .95, .82), smoothstep(.55, .8, fbm(p * .8 + 5.))) * cienG(p); }', 'mkC'));
+
+  /* ---------- przedpole starych blokow (tor kamery): trawnik, droga i chodnik zamiast rozmytych splatow ---------- */
+  { const MT = n => { let m; ROOT.getObjectByName(n).traverse(o => { if (o.isMesh && !m) m = [].concat(o.material).find(q => !/koperta/.test(q.name)); }); return m; };
+    const pole = (P, h, m) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(P.map(q => new THREE.Vector2(q[0], -q[1])))).rotateX(-Math.PI / 2), m); o.position.y = h; o.receiveShadow = true; o.name = 'strefa'; scene.add(o); };
+    const pas = (P, w, h, m) => { const L = [], R = []; P.forEach((p, i) => { const a = P[Math.max(i - 1, 0)], b = P[Math.min(i + 1, P.length - 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / d * w / 2, nz = (b[0] - a[0]) / d * w / 2; L.push([p[0] + nx, p[1] + nz]); R.unshift([p[0] - nx, p[1] - nz]); }); pole([...L, ...R], h, m); };
+    const beton = new THREE.MeshStandardMaterial({ color: 0x67655f, roughness: 1, envMapIntensity: .45 }); dopisz(beton, '{ vec2 p = wMk.xz; diffuseColor.rgb *= mix(.72, 1.08, fbm(p * .35)) * mix(.9, 1.07, h21(floor(p * 2.))) * cienG(p); }', 'mkP');
+    pole(STREFA, -.02, MT('L_PLAN_Trawniki'));
+    ROOT.getObjectByName('L_Teren_parking')?.traverse(o => { if (o.isMesh && o.material.color?.getHexString() === 'b4b4b0') o.material = beton; });
+    const dr = [[37.5, 101], [41, 107], [50, 123], [59, 139], [68, 155]]; pas(dr, 7.6, .0, beton); pas(dr, 5.6, .012, MT('L_PLAN_Asfalt'));
+    pas([[46, 62], [60, 52], [76, 41], [94, 28]], 2.2, .0, beton); }
 
   /* ---------- blok A ---------- */
   const BRUD = `vec3 N0 = normalize(cross(dFdx(wMk), dFdy(wMk))); float pion = step(abs(N0.y), .5), hz = abs(N0.x) > abs(N0.z) ? wMk.z : wMk.x; vec2 sc = vec2(hz, wMk.y);`;
@@ -137,7 +149,7 @@ export async function urealnij({ renderer, scene, ROOT, gora, maly, KAT, baza, s
 
   /* ---------- drzewa ---------- */
   { const ST = []; scene.traverse(o => { if (o.isInstancedMesh && o.material.color && [0x6c7d3c, 0x5b4a3a].includes(o.material.color.getHex())) ST.push(o); }); ST.forEach(o => o.visible = false);
-    const T_ = drzewa.filter(t => t[0] !== 'szalwia'), C = []; drz.updateMatrixWorld(true); drz.traverse(o => { if (o.isMesh) C.push(o); });
+    const T_ = drzewa.filter(t => t[0] !== 'szalwia').concat(DRZEWA2.map(([x, z, h]) => ['drzewo', x, z, -.08 * h, h, h * .95])), C = []; drz.updateMatrixWorld(true); drz.traverse(o => { if (o.isMesh) C.push(o); });
     for (const o of C) { const li = /lisc/.test(o.material.name), m = new THREE.MeshStandardMaterial({ map: li ? lisc : kora, roughness: li ? .8 : 1, side: li ? THREE.DoubleSide : THREE.FrontSide, alphaTest: li ? .42 : 0, envMap: EN, envMapIntensity: .6 });
       const g = o.geometry.clone().applyMatrix4(o.matrixWorld), p = g.attributes.position; if (li) { const n = new Float32Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).sub(new THREE.Vector3(0, 1.75, 0)).normalize(); v.y = v.y * .7 + .45; v.normalize().toArray(n, i * 3); } g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); }
       if (li) { dopisz(m, '{ float l = dot(diffuseColor.rgb, vec3(.3, .59, .11)); vec3 w = wMk; float n = szum(floor(w.xz * 2.) + floor(w.y * 2.)); diffuseColor.rgb = mix(vec3(.085, .135, .035), vec3(.17, .215, .06), n) * (.45 + 2.1 * l); }', 'mkD', false); const ob = m.onBeforeCompile; m.onBeforeCompile = (q, r) => { ob(q, r); q.fragmentShader = q.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', 'float faceDirection = 1.0;')); }; }
