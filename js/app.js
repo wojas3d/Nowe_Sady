@@ -6,7 +6,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { openTour, TOURS, srcOf } from './tour.js?v=84';
-import { wczytajOtoczenie } from './otoczenie.js?v=9';
+import { wczytajOtoczenie } from './otoczenie.js?v=10';
 
 /* =====================================================================
    USTAWIENIA
@@ -554,6 +554,7 @@ function goEstate() {
 /* ---------- prawdziwe otoczenie w widoku budynku i pięter (otoczenie.js); gdy się nie wczyta, zostaje dawna mgiełka ---------- */
 let OT = null, wOtoczeniu = false;   // wOtoczeniu: kamera już jest w scenie z otoczeniem
 const zOtoczeniem = () => !!OT && S.mode === 'bld';
+const MAXPOLAR = () => THREE.MathUtils.degToRad(S.floor == null ? 84 : 70);   // niżej widać z bliska rozmyte działki; granica wchodzi po przelocie, żeby kamera nie skakała
 const POLAR = () => THREE.MathUtils.degToRad(S.floor == null && !fly ? 79 : 56);   // piętro ogląda się trochę bardziej z góry
 function trybOtoczenia() {
   const on = zOtoczeniem(), rad = THREE.MathUtils.degToRad;
@@ -566,7 +567,7 @@ function trybOtoczenia() {
 function wejdzWOtoczenie(poz, cel, poz2) {   // z osiedla albo z mieszkania: krótki najazd już wewnątrz otoczenia; między piętrami zwykły przelot
   if (!wOtoczeniu) { fly = null; camera.position.set(...poz); controls.target.set(...cel); controls.update(); OT.sas(true); canvas.animate([{ opacity: 0 }, { opacity: 1 }], 500); }
   wOtoczeniu = true;
-  flyTo(poz2, cel, 1500, () => { if (!zOtoczeniem()) return; fly = null; controls.minPolarAngle = POLAR(); if (S.floor == null) controls.autoRotate = true; });
+  flyTo(poz2, cel, 1500, () => { if (!zOtoczeniem()) return; fly = null; controls.minPolarAngle = POLAR(); controls.maxPolarAngle = MAXPOLAR(); if (S.floor == null) controls.autoRotate = true; });
   controls.minPolarAngle = POLAR();
 }
 function goBuilding(floor) {
@@ -933,11 +934,19 @@ document.querySelectorAll('#phSvg .blk').forEach(p => {
   p.addEventListener('mouseleave', () => phHover(p.dataset.id, false));
   if (p.classList.contains('sale')) p.addEventListener('click', enterBuilding);
 });
+async function czekajNaOtoczenie() {   // teren ze zdjęć pobiera się w tle; po 15 s wchodzimy bez niego, pojawi się później
+  if (!OT || !OT.stan) return;
+  let jest = false; const g = OT.stan.gotowe.then(() => jest = true); await Promise.race([g, new Promise(r => setTimeout(r, 50))]);
+  if (jest) return;
+  const b = $('#loader b'), t = b.textContent; $('#loader').classList.remove('done'); b.textContent = 'Ładowanie otoczenia…';
+  const z = setInterval(() => { $('#loadPct').textContent = OT.stan.procent + '%'; }, 200);
+  await Promise.race([g, new Promise(r => setTimeout(r, 15000))]); clearInterval(z); b.textContent = t;
+}
 async function enterBuilding() {
   if (S.mode !== 'estate' || entering) return;
   entering = true;
   if (!isReady) $('#loader').classList.remove('done');
-  try { await READY; } finally { entering = false; }
+  try { await READY; await czekajNaOtoczenie(); } finally { entering = false; }
   $('#loader').classList.add('done');
   camera.position.set(-110, 95, -120); controls.target.set(45, 0, 25); controls.update();   // start z kierunku, z którego zrobiono zdjęcie
   goBuilding(null);
